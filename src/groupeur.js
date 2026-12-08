@@ -178,7 +178,7 @@ function typePriseEnCharge(principal, sejour) {
 
 // Étape 6. Un facteur compte s'il est objectivé par les mesures, pas parce qu'il est mentionné.
 function scoreSeverite(sejour, mesures, principal, tables) {
-  const criteres = evaluerCriteres(mesures, sejour.patient.age);
+  const criteres = evaluerCriteres(mesures, sejour.patient.age, tables);
   const dansFamille = (probleme, famille) =>
     tables.facteurs[famille].cim10.some((prefixe) => normaliserCode(probleme.cim10).startsWith(prefixe));
 
@@ -190,9 +190,11 @@ function scoreSeverite(sejour, mesures, principal, tables) {
       return {
         famille,
         libelle: `${definition.libelle} : ${stade.libelle}`,
-        poids: stade.poids,
+        niveau: stade.niveau,
+        origine: stade.origine,
+        poids: tables.niveaux.poids[stade.niveau],
         detail: criteres[famille].detail,
-        reference: definition.reference,
+        reference: definition.critere.reference,
       };
     });
 

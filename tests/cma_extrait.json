@@ -1,0 +1,62 @@
+{
+  "source": "Liste des CMA de l'ATIH, Manuel des GHM version 2026, reprise de CHU-Brest/pmsi-plus (docs/assets/data/groupage/cma.json)",
+  "millesime": "2026-09-23",
+  "codes": {
+    "E43": {
+      "niveau": 3,
+      "libelle": "Malnutrition protéino-énergétique grave, sans précision"
+    },
+    "E44.0": {
+      "niveau": 3,
+      "libelle": "Malnutrition protéino-énergétique modérée"
+    },
+    "E66.06": {
+      "niveau": 2,
+      "libelle": "Obésité due à un excès calorique de l'adulte avec indice de masse corporelle [IMC] égal ou supérieur à 40 kg/m² et inférieur à 50 kg/m²"
+    },
+    "E66.07": {
+      "niveau": 3,
+      "libelle": "Obésité due à un excès calorique de l'adulte avec indice de masse corporelle [IMC] égal ou supérieur à 50 kg/m²"
+    },
+    "E83.50": {
+      "niveau": 3,
+      "libelle": "Hypercalcémie supérieure à 3 millimoles [mmol] par litre"
+    },
+    "E83.51": {
+      "niveau": 2,
+      "libelle": "Hypocalcémie inférieure à 1,5 millimoles [mmol] par litre"
+    },
+    "E87.00": {
+      "niveau": 3,
+      "libelle": "Hypernatrémie supérieure à 150 millimoles [mmol] par litre"
+    },
+    "E87.10": {
+      "niveau": 3,
+      "libelle": "Hyponatrémie inférieure à 120 millimoles [mmol] par litre"
+    },
+    "E87.50": {
+      "niveau": 2,
+      "libelle": "Hyperkaliémie supérieure à 6,5 millimoles [mmol] par litre"
+    },
+    "E87.60": {
+      "niveau": 2,
+      "libelle": "Hypokaliémie inférieure à 2,5 millimoles [mmol] par litre"
+    },
+    "L89.0": {
+      "niveau": 2,
+      "libelle": "Zone de pression et ulcère de décubitus de stade I"
+    },
+    "L89.1": {
+      "niveau": 3,
+      "libelle": "Ulcère de décubitus de stade II"
+    },
+    "L89.2": {
+      "niveau": 4,
+      "libelle": "Ulcère de décubitus de stade III"
+    },
+    "L89.3": {
+      "niveau": 4,
+      "libelle": "Ulcère de décubitus de stade IV"
+    }
+  }
+}

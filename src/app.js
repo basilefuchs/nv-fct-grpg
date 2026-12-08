@@ -217,12 +217,12 @@ function afficher(resultat, sejour) {
   if (severite.facteurs.length === 0) {
     zone.append(el("p", "Aucun facteur objectivé par les mesures.", "aide"));
   } else {
-    zone.append(el("p", "Poids × coefficient d'amortissement = contribution au score.", "aide"));
+    zone.append(el("p", "Poids du niveau × coefficient d'amortissement = contribution au score.", "aide"));
     zone.append(
       liste(
         severite.facteurs.map((f) => ({
           titre: f.libelle,
-          detail: `${f.detail}. ${f.reference}.`,
+          detail: `${f.detail}. Niveau ${f.niveau} (${f.origine}). Critère : ${f.reference}.`,
           valeur: `${fr(f.poids)} × ${fr(f.coefficient)} = ${fr(f.contribution)}`,
         })),
       ),

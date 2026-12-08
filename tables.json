@@ -1,10 +1,15 @@
 {
-  "version": "v0-fictif",
-  "avertissement": "Tables de démonstration. Les poids sont fictifs : aucune valeur tarifaire ni médicale.",
+  "version": "v0.2",
+  "avertissement": "Tables de démonstration, sans valeur tarifaire ni médicale.",
 
   "amortissement": 0.86,
 
   "types_probleme": ["diagnostic", "traitement", "surveillance"],
+
+  "niveaux": {
+    "source": "Tarifs des GHS de la campagne 2026, secteur public, repris de pmsi-plus. Sur les 502 racines à quatre niveaux, le tarif du niveau 2 vaut en médiane 1,953 fois celui du niveau 1, celui du niveau 3 vaut 3,107 fois, celui du niveau 4 vaut 4,864 fois. Poids = (rapport médian − 1) × 10, arrondi. Recalcul : scripts/poids_par_niveau.mjs.",
+    "poids": { "2": 10, "3": 21, "4": 39 }
+  },
 
   "domaines": [
     { "code": "01", "de": "A00", "a": "B99", "libelle": "Maladies infectieuses et parasitaires" },
@@ -54,79 +59,118 @@
     "imc":                  { "libelle": "Indice de masse corporelle", "unites": { "kg/m2": 1 } },
     "albumine":             { "libelle": "Albuminémie", "unites": { "g/L": 1 } },
     "hemoglobine_min":      { "libelle": "Hémoglobine la plus basse du séjour", "unites": { "g/dL": 1, "g/L": 0.1 } },
-    "natremie_min":         { "libelle": "Natrémie la plus basse du séjour", "unites": { "mmol/L": 1 } },
+    "natremie_min":         { "libelle": "Natrémie la plus basse du séjour", "unites": { "mmol/L": 1, "mEq/L": 1 } },
+    "natremie_max":         { "libelle": "Natrémie la plus haute du séjour", "unites": { "mmol/L": 1, "mEq/L": 1 } },
+    "kaliemie_min":         { "libelle": "Kaliémie la plus basse du séjour", "unites": { "mmol/L": 1, "mEq/L": 1 } },
+    "kaliemie_max":         { "libelle": "Kaliémie la plus haute du séjour", "unites": { "mmol/L": 1, "mEq/L": 1 } },
+    "calcemie_min":         { "libelle": "Calcémie la plus basse du séjour", "unites": { "mmol/L": 1, "mg/L": 0.025 } },
+    "calcemie_max":         { "libelle": "Calcémie la plus haute du séjour", "unites": { "mmol/L": 1, "mg/L": 0.025 } },
     "escarre_stade":        { "libelle": "Stade de l'escarre la plus sévère (1 à 4)", "unites": { "stade": 1 } },
     "vasopresseurs":        { "libelle": "Amines vasopressives administrées (1 = oui)", "unites": { "oui_non": 1 } },
     "ventilation_invasive": { "libelle": "Ventilation mécanique invasive (1 = oui)", "unites": { "oui_non": 1 } }
   },
 
+  "facteurs_lisez_moi": "Un critère prend l'une de trois formes : des paliers sur une mesure (le stade est le nombre de paliers franchis), un fait affirmé (mesure oui/non), ou un calcul nommé, écrit dans src/criteres.js. Chaque stade porte un niveau de 2 à 4 et son origine : un code de la liste des CMA de l'ATIH, version 2026, quand le libellé de ce code porte le seuil ou le stade, ou « choix v0 » quand le niveau est un choix de ce démonstrateur.",
+
   "facteurs": {
     "ira": {
       "libelle": "Insuffisance rénale aiguë",
-      "reference": "KDIGO 2012, critère de créatinine",
       "cim10": ["N17"],
+      "critere": { "calcul": "kdigo", "reference": "KDIGO 2012, critère de créatinine" },
       "stades": [
-        { "libelle": "KDIGO 1", "poids": 6 },
-        { "libelle": "KDIGO 2", "poids": 12 },
-        { "libelle": "KDIGO 3", "poids": 18 }
+        { "libelle": "KDIGO 1", "niveau": 2, "origine": "choix v0" },
+        { "libelle": "KDIGO 2", "niveau": 3, "origine": "choix v0" },
+        { "libelle": "KDIGO 3", "niveau": 4, "origine": "choix v0" }
       ]
     },
     "denutrition": {
       "libelle": "Dénutrition",
-      "reference": "HAS 2019 (18 à 69 ans) et HAS 2021 (70 ans et plus), critères phénotypiques",
       "cim10": ["E40", "E41", "E42", "E43", "E44", "E45", "E46"],
+      "critere": { "calcul": "denutrition_has", "reference": "HAS 2019 (18 à 69 ans) et HAS 2021 (70 ans et plus), critères phénotypiques" },
       "stades": [
-        { "libelle": "modérée", "poids": 5 },
-        { "libelle": "sévère", "poids": 9 }
+        { "libelle": "modérée", "niveau": 3, "origine": "CMA E44.0" },
+        { "libelle": "sévère", "niveau": 3, "origine": "CMA E43" }
       ]
     },
     "anemie": {
       "libelle": "Anémie sévère",
-      "reference": "Hémoglobine inférieure à 8 g/dL (seuil OMS de l'adulte)",
       "cim10": ["D5", "D60", "D61", "D62", "D63", "D64"],
-      "stades": [{ "libelle": "Hb < 8 g/dL", "poids": 5 }]
+      "critere": { "mesure": "hemoglobine_min", "intitule": "hémoglobine minimale", "unite": "g/dL", "sens": "<", "paliers": [8], "reference": "seuil OMS de l'anémie sévère de l'adulte" },
+      "stades": [{ "libelle": "Hb < 8 g/dL", "niveau": 2, "origine": "choix v0" }]
     },
     "hyponatremie": {
-      "libelle": "Hyponatrémie profonde",
-      "reference": "Natrémie inférieure à 125 mmol/L",
+      "libelle": "Hyponatrémie",
       "cim10": ["E871"],
-      "stades": [{ "libelle": "< 125 mmol/L", "poids": 5 }]
+      "critere": { "mesure": "natremie_min", "intitule": "natrémie minimale", "unite": "mmol/L", "sens": "<", "paliers": [120], "reference": "libellé du code E87.10" },
+      "stades": [{ "libelle": "< 120 mmol/L", "niveau": 3, "origine": "CMA E87.10" }]
+    },
+    "hypernatremie": {
+      "libelle": "Hypernatrémie",
+      "cim10": ["E870"],
+      "critere": { "mesure": "natremie_max", "intitule": "natrémie maximale", "unite": "mmol/L", "sens": ">", "paliers": [150], "reference": "libellé du code E87.00" },
+      "stades": [{ "libelle": "> 150 mmol/L", "niveau": 3, "origine": "CMA E87.00" }]
+    },
+    "hyperkaliemie": {
+      "libelle": "Hyperkaliémie",
+      "cim10": ["E875"],
+      "critere": { "mesure": "kaliemie_max", "intitule": "kaliémie maximale", "unite": "mmol/L", "sens": ">", "paliers": [6.5], "reference": "libellé du code E87.50" },
+      "stades": [{ "libelle": "> 6,5 mmol/L", "niveau": 2, "origine": "CMA E87.50" }]
+    },
+    "hypokaliemie": {
+      "libelle": "Hypokaliémie",
+      "cim10": ["E876"],
+      "critere": { "mesure": "kaliemie_min", "intitule": "kaliémie minimale", "unite": "mmol/L", "sens": "<", "paliers": [2.5], "reference": "libellé du code E87.60" },
+      "stades": [{ "libelle": "< 2,5 mmol/L", "niveau": 2, "origine": "CMA E87.60" }]
+    },
+    "hypercalcemie": {
+      "libelle": "Hypercalcémie",
+      "cim10": ["E8350"],
+      "critere": { "mesure": "calcemie_max", "intitule": "calcémie maximale", "unite": "mmol/L", "sens": ">", "paliers": [3], "reference": "libellé du code E83.50" },
+      "stades": [{ "libelle": "> 3 mmol/L", "niveau": 3, "origine": "CMA E83.50" }]
+    },
+    "hypocalcemie": {
+      "libelle": "Hypocalcémie",
+      "cim10": ["E8351"],
+      "critere": { "mesure": "calcemie_min", "intitule": "calcémie minimale", "unite": "mmol/L", "sens": "<", "paliers": [1.5], "reference": "libellé du code E83.51" },
+      "stades": [{ "libelle": "< 1,5 mmol/L", "niveau": 2, "origine": "CMA E83.51" }]
     },
     "escarre": {
       "libelle": "Escarre",
-      "reference": "Stades 3 et 4",
       "cim10": ["L89"],
+      "critere": { "mesure": "escarre_stade", "intitule": "escarre de stade", "unite": "", "sens": ">=", "paliers": [1, 2, 3, 4], "reference": "libellés des codes L89.0 à L89.3" },
       "stades": [
-        { "libelle": "stade 3", "poids": 7 },
-        { "libelle": "stade 4", "poids": 11 }
+        { "libelle": "stade I", "niveau": 2, "origine": "CMA L89.0" },
+        { "libelle": "stade II", "niveau": 3, "origine": "CMA L89.1" },
+        { "libelle": "stade III", "niveau": 4, "origine": "CMA L89.2" },
+        { "libelle": "stade IV", "niveau": 4, "origine": "CMA L89.3" }
       ]
     },
     "obesite": {
-      "libelle": "Obésité de grade 3",
-      "reference": "IMC supérieur ou égal à 40 kg/m²",
+      "libelle": "Obésité",
       "cim10": ["E66"],
-      "stades": [{ "libelle": "IMC ≥ 40", "poids": 4 }]
+      "critere": { "mesure": "imc", "intitule": "IMC", "unite": "kg/m²", "sens": ">=", "paliers": [40, 50], "reference": "libellés des codes E66.06 et E66.07" },
+      "stades": [
+        { "libelle": "IMC de 40 à moins de 50", "niveau": 2, "origine": "CMA E66.06" },
+        { "libelle": "IMC de 50 et plus", "niveau": 3, "origine": "CMA E66.07" }
+      ]
     },
     "choc": {
       "libelle": "État de choc",
-      "reference": "Recours aux amines vasopressives",
       "cim10": ["R57"],
-      "stades": [{ "libelle": "amines vasopressives", "poids": 16 }]
+      "critere": { "mesure": "vasopresseurs", "intitule": "amines vasopressives", "affirme": true, "reference": "recours aux amines vasopressives" },
+      "stades": [{ "libelle": "amines vasopressives", "niveau": 3, "origine": "choix v0" }]
     },
     "ventilation": {
       "libelle": "Détresse respiratoire",
-      "reference": "Ventilation mécanique invasive",
       "cim10": ["J80", "J96"],
-      "stades": [{ "libelle": "ventilation invasive", "poids": 14 }]
+      "critere": { "mesure": "ventilation_invasive", "intitule": "ventilation invasive", "affirme": true, "reference": "ventilation mécanique invasive" },
+      "stades": [{ "libelle": "ventilation invasive", "niveau": 3, "origine": "choix v0" }]
     },
     "age": {
       "libelle": "Âge",
-      "reference": "Deux paliers : 70 ans, 80 ans",
       "cim10": [],
-      "stades": [
-        { "libelle": "70 à 79 ans", "poids": 2 },
-        { "libelle": "80 ans et plus", "poids": 4 }
-      ]
+      "critere": { "mesure": "age", "intitule": "âge", "unite": "ans", "sens": ">=", "paliers": [80], "reference": "un palier à 80 ans" },
+      "stades": [{ "libelle": "80 ans et plus", "niveau": 2, "origine": "choix v0" }]
     }
   }
 }

@@ -1,23 +1,60 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { evaluerCriteres } from "../src/criteres.js";
+import { CALCULS, VALEURS_DERIVEES, evaluerCriteres } from "../src/criteres.js";
 
-const tables = JSON.parse(readFileSync(new URL("../tables.json", import.meta.url), "utf8"));
-const stade = (famille, mesures, age = 50) => evaluerCriteres(mesures, age)[famille].stade;
+const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
+const tables = lire("../tables.json");
+const cma = lire("./cma_extrait.json").codes;
+const stade = (famille, mesures, age = 50) => evaluerCriteres(mesures, age, tables)[famille].stade;
+const fr = (nombre) => String(nombre).replace(".", ",");
 
-test("les familles des critères et celles des tables sont les mêmes", () => {
-  const criteres = evaluerCriteres({}, 50);
-  assert.deepEqual(Object.keys(criteres).sort(), Object.keys(tables.facteurs).sort());
-  // Aucun critère ne renvoie un stade au-delà de ce que la table sait pondérer.
-  const maximum = { ira: 3, denutrition: 2, escarre: 2, age: 2 };
-  for (const [famille, definition] of Object.entries(tables.facteurs)) {
-    assert.equal(definition.stades.length, maximum[famille] ?? 1, famille);
+test("chaque critère de la table a une forme connue et autant de stades que de paliers", () => {
+  for (const [famille, { critere, stades }] of Object.entries(tables.facteurs)) {
+    if (critere.calcul) {
+      assert.ok(Object.hasOwn(CALCULS, critere.calcul), `${famille} : calcul inconnu`);
+      continue;
+    }
+    const connue = Object.hasOwn(tables.mesures, critere.mesure) || VALEURS_DERIVEES.includes(critere.mesure);
+    assert.ok(connue, `${famille} : mesure inconnue ${critere.mesure}`);
+    if (critere.affirme) {
+      assert.equal(stades.length, 1, famille);
+    } else {
+      assert.ok(["<", "<=", ">", ">="].includes(critere.sens), `${famille} : sens ${critere.sens}`);
+      assert.equal(stades.length, critere.paliers.length, famille);
+    }
   }
 });
 
+test("chaque stade a un niveau pondéré, et un calcul ne renvoie pas plus de stades que la table", () => {
+  for (const [famille, { stades }] of Object.entries(tables.facteurs)) {
+    for (const s of stades) assert.ok(tables.niveaux.poids[s.niveau] > 0, `${famille} : niveau ${s.niveau}`);
+  }
+  assert.equal(tables.facteurs.ira.stades.length, 3);
+  assert.equal(tables.facteurs.denutrition.stades.length, 2);
+});
+
+test("un stade d'origine CMA reprend le niveau de la liste officielle, et son seuil se lit dans le libellé du code", () => {
+  let controles = 0;
+  for (const [famille, { critere, stades }] of Object.entries(tables.facteurs)) {
+    stades.forEach((s, i) => {
+      if (!s.origine.startsWith("CMA ")) return;
+      const officiel = cma[s.origine.slice(4)];
+      assert.ok(officiel, `${famille} : ${s.origine} absent de l'extrait`);
+      assert.equal(s.niveau, officiel.niveau, `${famille} : niveau de ${s.origine}`);
+      // Pour un seuil chiffré, le nombre de la table doit figurer tel quel dans le libellé officiel.
+      if (critere.paliers && critere.unite) {
+        assert.ok(officiel.libelle.includes(` ${fr(critere.paliers[i])} `), `${famille} : ${critere.paliers[i]} absent de « ${officiel.libelle} »`);
+      }
+      controles++;
+    });
+  }
+  assert.equal(controles, Object.keys(cma).length);
+});
+
 test("sans mesure, rien n'est objectivé", () => {
-  const criteres = evaluerCriteres({}, 50);
+  const criteres = evaluerCriteres({}, 50, tables);
+  assert.deepEqual(Object.keys(criteres), Object.keys(tables.facteurs));
   for (const famille of Object.keys(criteres)) assert.equal(criteres[famille].stade, 0, famille);
 });
 
@@ -67,7 +104,7 @@ test("dénutrition : les seuils de perte de poids dépendent de la durée", () =
 });
 
 test("dénutrition : la perte se calcule depuis les poids, l'IMC depuis poids et taille", () => {
-  assert.equal(stade("denutrition", { poids: 54, poids_habituel: 60 }), 1); // 10 %
+  assert.equal(stade("denutrition", { poids: 54, poids_habituel: 60 }), 1); // 10 % exactement
   assert.equal(stade("denutrition", { poids: 45, taille: 165 }), 2); // IMC 16,5
 });
 
@@ -82,22 +119,36 @@ test("dénutrition : les critères de l'enfant ne sont pas repris", () => {
   assert.equal(stade("denutrition", { imc: 14 }, 10), 0);
 });
 
-test("seuils simples", () => {
-  assert.equal(stade("anemie", { hemoglobine_min: 8 }), 0);
-  assert.equal(stade("anemie", { hemoglobine_min: 7.9 }), 1);
-  assert.equal(stade("hyponatremie", { natremie_min: 125 }), 0);
-  assert.equal(stade("hyponatremie", { natremie_min: 124 }), 1);
-  assert.equal(stade("obesite", { imc: 39.9 }), 0);
-  assert.equal(stade("obesite", { imc: 40 }), 1);
-  assert.equal(stade("escarre", { escarre_stade: 2 }), 0);
-  assert.equal(stade("escarre", { escarre_stade: 3 }), 1);
-  assert.equal(stade("escarre", { escarre_stade: 4 }), 2);
-  assert.equal(stade("choc", { vasopresseurs: 1 }), 1);
-  assert.equal(stade("ventilation", { ventilation_invasive: 1 }), 1);
+test("seuils des libellés officiels : la borne elle-même n'est pas franchie quand le libellé dit « inférieure » ou « supérieure »", () => {
+  assert.equal(stade("hyponatremie", { natremie_min: 120 }), 0);
+  assert.equal(stade("hyponatremie", { natremie_min: 119 }), 1);
+  assert.equal(stade("hypernatremie", { natremie_max: 150 }), 0);
+  assert.equal(stade("hypernatremie", { natremie_max: 151 }), 1);
+  assert.equal(stade("hyperkaliemie", { kaliemie_max: 6.5 }), 0);
+  assert.equal(stade("hyperkaliemie", { kaliemie_max: 6.6 }), 1);
+  assert.equal(stade("hypokaliemie", { kaliemie_min: 2.5 }), 0);
+  assert.equal(stade("hypokaliemie", { kaliemie_min: 2.4 }), 1);
+  assert.equal(stade("hypercalcemie", { calcemie_max: 3 }), 0);
+  assert.equal(stade("hypercalcemie", { calcemie_max: 3.1 }), 1);
+  assert.equal(stade("hypocalcemie", { calcemie_min: 1.5 }), 0);
+  assert.equal(stade("hypocalcemie", { calcemie_min: 1.4 }), 1);
 });
 
-test("âge : paliers à 70 et 80 ans", () => {
-  assert.equal(stade("age", {}, 69), 0);
-  assert.equal(stade("age", {}, 70), 1);
-  assert.equal(stade("age", {}, 80), 2);
+test("paliers multiples : le stade est le nombre de paliers franchis", () => {
+  assert.equal(stade("obesite", { imc: 39.9 }), 0);
+  assert.equal(stade("obesite", { imc: 40 }), 1);
+  assert.equal(stade("obesite", { imc: 49.9 }), 1);
+  assert.equal(stade("obesite", { imc: 50 }), 2);
+  assert.equal(stade("obesite", { poids: 130, taille: 170 }), 1); // IMC 45, calculé
+  assert.deepEqual([0, 1, 2, 3, 4].map((s) => stade("escarre", { escarre_stade: s })), [0, 1, 2, 3, 4]);
+});
+
+test("autres seuils et faits affirmés", () => {
+  assert.equal(stade("anemie", { hemoglobine_min: 8 }), 0);
+  assert.equal(stade("anemie", { hemoglobine_min: 7.9 }), 1);
+  assert.equal(stade("choc", { vasopresseurs: 1 }), 1);
+  assert.equal(stade("choc", { vasopresseurs: 0 }), 0);
+  assert.equal(stade("ventilation", { ventilation_invasive: 1 }), 1);
+  assert.equal(stade("age", {}, 79), 0);
+  assert.equal(stade("age", {}, 80), 1);
 });

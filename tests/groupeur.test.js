@@ -23,10 +23,13 @@ test("exemple de la hanche : racine, score et devenir des autres problèmes", ()
   assert.equal(r.domaine.code, "19");
   assert.equal(r.type.code, "C");
   assert.equal(r.racine.code, "19C-S72");
-  // 12 (KDIGO 2) + 9 × 0,86 (dénutrition sévère) + 4 × 0,86² (80 ans et plus)
-  assert.equal(r.severite.score, 22.7);
-  assert.deepEqual(r.severite.facteurs.map((f) => f.famille), ["ira", "denutrition", "age"]);
-  assert.deepEqual(r.severite.facteurs.map((f) => f.contribution), [12, 7.74, 2.96]);
+  // Dénutrition sévère et KDIGO 2 : niveau 3, poids 21. Âge : niveau 2, poids 10.
+  // 21 + 21 × 0,86 + 10 × 0,86² ; à poids égal, l'ordre des familles est alphabétique.
+  assert.equal(r.severite.score, 46.46);
+  assert.deepEqual(r.severite.facteurs.map((f) => f.famille), ["denutrition", "ira", "age"]);
+  assert.deepEqual(r.severite.facteurs.map((f) => f.niveau), [3, 3, 2]);
+  assert.deepEqual(r.severite.facteurs.map((f) => f.origine), ["CMA E43", "choix v0", "choix v0"]);
+  assert.deepEqual(r.severite.facteurs.map((f) => f.contribution), [21, 18.06, 7.4]);
   assert.deepEqual(
     r.severite.autresProblemes.map((p) => [p.id, p.statut]),
     [
@@ -134,7 +137,8 @@ test("un problème mentionné sans mesure ne pèse rien", () => {
 
 test("une mesure objective compte même si le problème n'est pas mentionné", () => {
   const r = grouper(sejour({ mesures: [{ nom: "natremie_min", valeur: 118, unite: "mmol/L" }] }), tables);
-  assert.equal(r.severite.score, 5);
+  assert.equal(r.severite.score, 21); // niveau 3 du code E87.10
+  assert.equal(r.severite.facteurs[0].origine, "CMA E87.10");
 });
 
 test("les unités sont converties avant les critères", () => {
