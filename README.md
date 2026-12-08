@@ -1,1 +1,96 @@
 # nv-fct-grpg
+
+Démonstrateur d'une nouvelle fonction de groupage : un compte rendu d'hospitalisation entre, un modèle de langue en relève des faits vérifiables, un groupeur déterministe les classe et dit pourquoi.
+
+> **Données fictives uniquement.** Le texte collé dans la page part chez Mistral : n'y mettez jamais un vrai dossier patient. Les tables et les poids sont fictifs, sans valeur tarifaire ni médicale.
+
+## Essayer
+
+La page est faite pour GitHub Pages. Pour l'activer : Settings → Pages → Deploy from a branch → `main`, dossier `/ (root)`. Elle est alors servie par défaut à `https://basilefuchs.github.io/nv-fct-grpg/`.
+
+- **Sans clé** : « Charger l'exemple intégré » remplit le compte rendu, l'acte et les faits, puis groupe.
+- **Avec une clé Mistral** : collez un compte rendu fictif, ou tirez-en un dans PARHAF, saisissez les actes, puis « Relever les faits avec Mistral ».
+- Les faits s'affichent en JSON. Modifiez-les et groupez à nouveau pour voir ce que chaque fait change.
+
+## Principe
+
+| Étape | Qui | Ce qu'elle fait |
+|---|---|---|
+| Relevé | Mistral | Relève des faits, chacun avec un extrait du texte à l'appui. Ne classe pas, ne calcule pas, ne produit aucun acte. |
+| Relecture | La personne | Corrige les faits dans la page. |
+| Groupage | `grouper(sejour, tables)` | Fonction pure : mêmes faits et mêmes tables, même sortie. |
+
+Les actes ne viennent jamais du texte. Ils sont saisis à part, comme le ferait une source structurée, et le modèle se borne à les rattacher à un problème.
+
+## Les six étapes du groupeur
+
+1. **Contrôle.** Forme des codes, catégories et unités connues, un motif d'admission et un seul. Sinon, refus motivé.
+2. **Problème principal.** Il est calculé : c'est le problème dont les ressources rattachées pèsent le plus. À égalité, le motif d'admission.
+3. **Domaine.** Le chapitre CIM-10 du problème principal.
+4. **Type.** Chirurgical, interventionnel ou médical, selon les actes classants rattachés au problème principal.
+5. **Racine.** Domaine + type + catégorie CIM-10, par exemple `19C-S72`.
+6. **Sévérité.** Un facteur compte s'il est objectivé par les mesures, pas parce qu'il est mentionné. Un seul stade par famille, exclusion de la famille du problème principal, puis somme des poids triés par ordre décroissant, chacun amorti de 0,86 par rang.
+
+La sortie porte la trace de chaque étape : règle appliquée et faits utilisés.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `tables.json` | Les données : domaines, poids des ressources, mesures et unités, facteurs de sévérité. |
+| `src/groupeur.js` | Le groupeur. Ni réseau, ni horloge, ni hasard. |
+| `src/criteres.js` | Les définitions cliniques : mesures → stade de chaque famille. |
+| `src/extraction.js` | L'appel à Mistral, son schéma et sa consigne construits depuis les tables, le contrôle des preuves. |
+| `src/parhaf.js` | Le tirage d'un compte rendu dans PARHAF. |
+| `src/app.js`, `index.html`, `style.css` | La page. |
+| `exemples/hanche.json` | Un séjour fictif complet, utilisé par la page et par les tests. |
+| `tests/` | Tests du groupeur, des critères et de l'extraction. |
+
+## Format des faits
+
+```json
+{
+  "patient": { "age": 82, "sexe": "F", "preuve": "Patiente de 82 ans" },
+  "problemes": [
+    { "id": "p1", "libelle": "Fracture du col du fémur droit", "cim10": "S72.0",
+      "type": "traitement", "motif_admission": true,
+      "preuve": "une fracture du col du fémur droit", "confiance": 0.97 }
+  ],
+  "ressources": [
+    { "categorie": "acte_operatoire", "quantite": 1, "probleme": "p1", "source": "structurée" },
+    { "categorie": "transfusion_cgr", "quantite": 2, "probleme": "p1", "source": "texte",
+      "preuve": "la transfusion de 2 concentrés de globules rouges" }
+  ],
+  "mesures": [
+    { "nom": "creatinine_max", "valeur": 168, "unite": "µmol/L", "preuve": "une créatinine à 168 µmol/L" }
+  ]
+}
+```
+
+Les catégories de ressources, les noms de mesures et leurs unités sont ceux de `tables.json`.
+
+## Limites de la v0
+
+- **Poids fictifs.** Rien n'est calibré sur des coûts : la page montre une mécanique, pas la valeur d'une classification.
+- **Racines génériques.** Le domaine est le chapitre CIM-10 et la racine en découle. Il n'y a pas de table de décision, ni de règle prioritaire (nouveau-né, greffe, polytraumatisme).
+- **Codes CIM-10.** Seule leur forme est contrôlée, pas leur existence.
+- **Nature des actes.** Elle est saisie à la main, faute de table des actes classants.
+- **Critères partiels.** Insuffisance rénale aiguë : rapport de créatinine KDIGO, sans la hausse en 48 h ni la diurèse. Dénutrition : critères phénotypiques chiffrés de la HAS, chez l'adulte, sans critère étiologique.
+- **Appels extérieurs.** L'appel à Mistral et le tirage dans PARHAF n'ont été essayés qu'avec des réponses simulées. Le premier essai réel reste à faire.
+
+## Clé et données
+
+- La clé Mistral reste en mémoire dans la page et disparaît à sa fermeture. Elle n'est écrite nulle part.
+- La politique de sécurité de la page n'autorise que trois destinations : la page elle-même, `api.mistral.ai` et `datasets-server.huggingface.co`. La page ne charge aucun script tiers.
+- Les comptes rendus PARHAF ne sont pas copiés ici : ils sont lus à la demande. Corpus du projet PARTAGES, coordonné par le Health Data Hub, sous licences CC BY 4.0 et Etalab 2.0.
+
+## Développer
+
+```sh
+npm test                    # node --test, sans dépendance
+python3 -m http.server      # puis http://localhost:8000
+```
+
+## Licence
+
+GPL-3.0, voir `LICENSE`.

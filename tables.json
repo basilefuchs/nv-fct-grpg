@@ -1,0 +1,132 @@
+{
+  "version": "v0-fictif",
+  "avertissement": "Tables de démonstration. Les poids sont fictifs : aucune valeur tarifaire ni médicale.",
+
+  "amortissement": 0.86,
+
+  "types_probleme": ["diagnostic", "traitement", "surveillance"],
+
+  "domaines": [
+    { "code": "01", "de": "A00", "a": "B99", "libelle": "Maladies infectieuses et parasitaires" },
+    { "code": "02", "de": "C00", "a": "D48", "libelle": "Tumeurs" },
+    { "code": "03", "de": "D50", "a": "D89", "libelle": "Sang, organes hématopoïétiques et système immunitaire" },
+    { "code": "04", "de": "E00", "a": "E90", "libelle": "Maladies endocriniennes, nutritionnelles et métaboliques" },
+    { "code": "05", "de": "F00", "a": "F99", "libelle": "Troubles mentaux et du comportement" },
+    { "code": "06", "de": "G00", "a": "G99", "libelle": "Système nerveux" },
+    { "code": "07", "de": "H00", "a": "H59", "libelle": "Œil et annexes" },
+    { "code": "08", "de": "H60", "a": "H95", "libelle": "Oreille et apophyse mastoïde" },
+    { "code": "09", "de": "I00", "a": "I99", "libelle": "Appareil circulatoire" },
+    { "code": "10", "de": "J00", "a": "J99", "libelle": "Appareil respiratoire" },
+    { "code": "11", "de": "K00", "a": "K93", "libelle": "Appareil digestif" },
+    { "code": "12", "de": "L00", "a": "L99", "libelle": "Peau et tissu cellulaire sous-cutané" },
+    { "code": "13", "de": "M00", "a": "M99", "libelle": "Système ostéo-articulaire, muscles et tissu conjonctif" },
+    { "code": "14", "de": "N00", "a": "N99", "libelle": "Appareil génito-urinaire" },
+    { "code": "15", "de": "O00", "a": "O99", "libelle": "Grossesse, accouchement et puerpéralité" },
+    { "code": "16", "de": "P00", "a": "P96", "libelle": "Affections de la période périnatale" },
+    { "code": "17", "de": "Q00", "a": "Q99", "libelle": "Malformations congénitales et anomalies chromosomiques" },
+    { "code": "18", "de": "R00", "a": "R99", "libelle": "Symptômes et signes non classés ailleurs" },
+    { "code": "19", "de": "S00", "a": "T98", "libelle": "Lésions traumatiques et empoisonnements" },
+    { "code": "21", "de": "Z00", "a": "Z99", "libelle": "Recours aux services de santé" },
+    { "code": "22", "de": "U00", "a": "U99", "libelle": "Codes d'utilisation particulière" }
+  ],
+
+  "ressources": {
+    "acte_operatoire":         { "libelle": "Acte classant opératoire", "unite": "acte", "poids": 20, "source": "structuree" },
+    "acte_interventionnel":    { "libelle": "Acte classant non opératoire", "unite": "acte", "poids": 10, "source": "structuree" },
+    "acte_autre":              { "libelle": "Acte non classant", "unite": "acte", "poids": 2, "source": "structuree" },
+    "jour_reanimation":        { "libelle": "Journée de réanimation", "unite": "jour", "poids": 8, "source": "texte" },
+    "jour_soins_intensifs":    { "libelle": "Journée de soins intensifs ou de surveillance continue", "unite": "jour", "poids": 4, "source": "texte" },
+    "seance_dialyse":          { "libelle": "Séance d'épuration extra-rénale", "unite": "séance", "poids": 3, "source": "texte" },
+    "seance_chimiotherapie":   { "libelle": "Séance de chimiothérapie", "unite": "séance", "poids": 4, "source": "texte" },
+    "transfusion_cgr":         { "libelle": "Concentré de globules rouges transfusé", "unite": "poche", "poids": 1, "source": "texte" },
+    "jour_antibiotherapie_iv": { "libelle": "Journée d'antibiothérapie intraveineuse", "unite": "jour", "poids": 0.5, "source": "texte" }
+  },
+
+  "mesures": {
+    "creatinine_base":      { "libelle": "Créatinine de base, avant l'épisode ou habituelle", "unites": { "µmol/L": 1, "mg/L": 8.84, "mg/dL": 88.4 } },
+    "creatinine_max":       { "libelle": "Créatinine la plus haute du séjour", "unites": { "µmol/L": 1, "mg/L": 8.84, "mg/dL": 88.4 } },
+    "epuration_aigue":      { "libelle": "Épuration extra-rénale débutée pour une insuffisance rénale aiguë (1 = oui)", "unites": { "oui_non": 1 } },
+    "poids":                { "libelle": "Poids actuel", "unites": { "kg": 1 } },
+    "poids_habituel":       { "libelle": "Poids habituel, avant la perte de poids", "unites": { "kg": 1 } },
+    "perte_poids":          { "libelle": "Perte de poids, quand elle est écrite en pourcentage", "unites": { "%": 1 } },
+    "duree_perte_poids":    { "libelle": "Durée sur laquelle le poids a été perdu", "unites": { "mois": 1, "semaines": 0.23 } },
+    "taille":               { "libelle": "Taille", "unites": { "cm": 1, "m": 100 } },
+    "imc":                  { "libelle": "Indice de masse corporelle", "unites": { "kg/m2": 1 } },
+    "albumine":             { "libelle": "Albuminémie", "unites": { "g/L": 1 } },
+    "hemoglobine_min":      { "libelle": "Hémoglobine la plus basse du séjour", "unites": { "g/dL": 1, "g/L": 0.1 } },
+    "natremie_min":         { "libelle": "Natrémie la plus basse du séjour", "unites": { "mmol/L": 1 } },
+    "escarre_stade":        { "libelle": "Stade de l'escarre la plus sévère (1 à 4)", "unites": { "stade": 1 } },
+    "vasopresseurs":        { "libelle": "Amines vasopressives administrées (1 = oui)", "unites": { "oui_non": 1 } },
+    "ventilation_invasive": { "libelle": "Ventilation mécanique invasive (1 = oui)", "unites": { "oui_non": 1 } }
+  },
+
+  "facteurs": {
+    "ira": {
+      "libelle": "Insuffisance rénale aiguë",
+      "reference": "KDIGO 2012, critère de créatinine",
+      "cim10": ["N17"],
+      "stades": [
+        { "libelle": "KDIGO 1", "poids": 6 },
+        { "libelle": "KDIGO 2", "poids": 12 },
+        { "libelle": "KDIGO 3", "poids": 18 }
+      ]
+    },
+    "denutrition": {
+      "libelle": "Dénutrition",
+      "reference": "HAS 2019 (18 à 69 ans) et HAS 2021 (70 ans et plus), critères phénotypiques",
+      "cim10": ["E40", "E41", "E42", "E43", "E44", "E45", "E46"],
+      "stades": [
+        { "libelle": "modérée", "poids": 5 },
+        { "libelle": "sévère", "poids": 9 }
+      ]
+    },
+    "anemie": {
+      "libelle": "Anémie sévère",
+      "reference": "Hémoglobine inférieure à 8 g/dL (seuil OMS de l'adulte)",
+      "cim10": ["D5", "D60", "D61", "D62", "D63", "D64"],
+      "stades": [{ "libelle": "Hb < 8 g/dL", "poids": 5 }]
+    },
+    "hyponatremie": {
+      "libelle": "Hyponatrémie profonde",
+      "reference": "Natrémie inférieure à 125 mmol/L",
+      "cim10": ["E871"],
+      "stades": [{ "libelle": "< 125 mmol/L", "poids": 5 }]
+    },
+    "escarre": {
+      "libelle": "Escarre",
+      "reference": "Stades 3 et 4",
+      "cim10": ["L89"],
+      "stades": [
+        { "libelle": "stade 3", "poids": 7 },
+        { "libelle": "stade 4", "poids": 11 }
+      ]
+    },
+    "obesite": {
+      "libelle": "Obésité de grade 3",
+      "reference": "IMC supérieur ou égal à 40 kg/m²",
+      "cim10": ["E66"],
+      "stades": [{ "libelle": "IMC ≥ 40", "poids": 4 }]
+    },
+    "choc": {
+      "libelle": "État de choc",
+      "reference": "Recours aux amines vasopressives",
+      "cim10": ["R57"],
+      "stades": [{ "libelle": "amines vasopressives", "poids": 16 }]
+    },
+    "ventilation": {
+      "libelle": "Détresse respiratoire",
+      "reference": "Ventilation mécanique invasive",
+      "cim10": ["J80", "J96"],
+      "stades": [{ "libelle": "ventilation invasive", "poids": 14 }]
+    },
+    "age": {
+      "libelle": "Âge",
+      "reference": "Deux paliers : 70 ans, 80 ans",
+      "cim10": [],
+      "stades": [
+        { "libelle": "70 à 79 ans", "poids": 2 },
+        { "libelle": "80 ans et plus", "poids": 4 }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "titre": "Fracture du col chez une patiente de 82 ans",
+  "origine": "Texte fictif rédigé pour ce démonstrateur. Il ne vient pas de PARHAF.",
+  "crh": "COMPTE RENDU D'HOSPITALISATION\n(exemple fictif, rédigé pour ce démonstrateur)\n\nPatiente de 82 ans, vivant seule à domicile, admise par les urgences pour une chute mécanique avec impotence fonctionnelle du membre inférieur droit.\n\nAntécédents : hypertension artérielle traitée par amlodipine et hydrochlorothiazide, arthrose.\n\nHistoire de la maladie : la radiographie du bassin confirme une fracture du col du fémur droit. Pose d'une prothèse totale de hanche droite le lendemain de l'admission, sans complication peropératoire.\n\nÉvolution : au deuxième jour postopératoire, dégradation de la fonction rénale avec une créatinine à 168 µmol/L pour une créatinine de base à 80 µmol/L, d'évolution favorable après réhydratation et arrêt de l'hydrochlorothiazide. Anémie postopératoire avec une hémoglobine au plus bas à 8,4 g/dL, ayant nécessité la transfusion de 2 concentrés de globules rouges. Poursuite de l'amlodipine, pression artérielle équilibrée.\n\nSur le plan nutritionnel : poids de 44 kg pour un poids habituel de 52 kg il y a 4 mois, IMC à 17,6 kg/m², albuminémie à 28 g/L. Mise en place de compléments nutritionnels oraux.\n\nSortie au dixième jour vers un service de soins médicaux et de réadaptation.\n\nConclusion : fracture du col fémoral droit traitée par prothèse totale de hanche. Insuffisance rénale aiguë fonctionnelle. Dénutrition sévère. Anémie postopératoire transfusée.",
+  "actes": [
+    {
+      "ccam": "NEKA020",
+      "libelle": "Remplacement de l'articulation coxofémorale par prothèse totale",
+      "nature": "acte_operatoire"
+    }
+  ],
+  "sejour": {
+    "patient": { "age": 82, "sexe": "F", "preuve": "Patiente de 82 ans" },
+    "problemes": [
+      {
+        "id": "p1",
+        "libelle": "Fracture du col du fémur droit",
+        "cim10": "S72.0",
+        "type": "traitement",
+        "motif_admission": true,
+        "preuve": "une fracture du col du fémur droit",
+        "confiance": 0.97
+      },
+      {
+        "id": "p2",
+        "libelle": "Insuffisance rénale aiguë fonctionnelle",
+        "cim10": "N17.9",
+        "type": "traitement",
+        "motif_admission": false,
+        "preuve": "Insuffisance rénale aiguë fonctionnelle",
+        "confiance": 0.93
+      },
+      {
+        "id": "p3",
+        "libelle": "Dénutrition sévère",
+        "cim10": "E43",
+        "type": "traitement",
+        "motif_admission": false,
+        "preuve": "Dénutrition sévère",
+        "confiance": 0.92
+      },
+      {
+        "id": "p4",
+        "libelle": "Anémie postopératoire",
+        "cim10": "D62",
+        "type": "traitement",
+        "motif_admission": false,
+        "preuve": "Anémie postopératoire avec une hémoglobine au plus bas à 8,4 g/dL",
+        "confiance": 0.9
+      },
+      {
+        "id": "p5",
+        "libelle": "Hypertension artérielle",
+        "cim10": "I10",
+        "type": "surveillance",
+        "motif_admission": false,
+        "preuve": "pression artérielle équilibrée",
+        "confiance": 0.8
+      }
+    ],
+    "ressources": [
+      {
+        "categorie": "acte_operatoire",
+        "quantite": 1,
+        "probleme": "p1",
+        "libelle": "NEKA020 Remplacement de l'articulation coxofémorale par prothèse totale",
+        "source": "structurée"
+      },
+      {
+        "categorie": "transfusion_cgr",
+        "quantite": 2,
+        "probleme": "p4",
+        "preuve": "la transfusion de 2 concentrés de globules rouges",
+        "source": "texte"
+      }
+    ],
+    "mesures": [
+      { "nom": "creatinine_max", "valeur": 168, "unite": "µmol/L", "preuve": "une créatinine à 168 µmol/L" },
+      { "nom": "creatinine_base", "valeur": 80, "unite": "µmol/L", "preuve": "une créatinine de base à 80 µmol/L" },
+      { "nom": "hemoglobine_min", "valeur": 8.4, "unite": "g/dL", "preuve": "une hémoglobine au plus bas à 8,4 g/dL" },
+      { "nom": "poids", "valeur": 44, "unite": "kg", "preuve": "poids de 44 kg" },
+      { "nom": "poids_habituel", "valeur": 52, "unite": "kg", "preuve": "un poids habituel de 52 kg" },
+      { "nom": "duree_perte_poids", "valeur": 4, "unite": "mois", "preuve": "il y a 4 mois" },
+      { "nom": "imc", "valeur": 17.6, "unite": "kg/m2", "preuve": "IMC à 17,6 kg/m²" },
+      { "nom": "albumine", "valeur": 28, "unite": "g/L", "preuve": "albuminémie à 28 g/L" }
+    ]
+  }
+}

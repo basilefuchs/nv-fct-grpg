@@ -1,0 +1,8 @@
+{
+  "name": "nv-fct-grpg",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
