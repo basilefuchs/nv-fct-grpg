@@ -1,10 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { CALCULS, VALEURS_DERIVEES, evaluerCriteres } from "../src/criteres.js";
+import { indexerCma } from "../src/cma.js";
+import { lire, tables } from "./tables.js";
 
-const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
-const tables = lire("../tables.json");
 const cma = lire("./cma_extrait.json").codes;
 const stade = (famille, mesures, age = 50) => evaluerCriteres(mesures, age, tables)[famille].stade;
 const fr = (nombre) => String(nombre).replace(".", ",");
@@ -35,6 +34,7 @@ test("chaque stade a un niveau pondéré, et un calcul ne renvoie pas plus de st
 });
 
 test("un stade d'origine CMA reprend le niveau de la liste officielle, et son seuil se lit dans le libellé du code", () => {
+  const liste = indexerCma(tables.referentielCma);
   let controles = 0;
   for (const [famille, { critere, stades }] of Object.entries(tables.facteurs)) {
     stades.forEach((s, i) => {
@@ -42,6 +42,7 @@ test("un stade d'origine CMA reprend le niveau de la liste officielle, et son se
       const officiel = cma[s.origine.slice(4)];
       assert.ok(officiel, `${famille} : ${s.origine} absent de l'extrait`);
       assert.equal(s.niveau, officiel.niveau, `${famille} : niveau de ${s.origine}`);
+      assert.equal(officiel.niveau, liste.get(s.origine.slice(4).replace(".", "")).niveau, `${s.origine} : extrait et liste`);
       // Pour un seuil chiffré, le nombre de la table doit figurer tel quel dans le libellé officiel.
       if (critere.paliers && critere.unite) {
         assert.ok(officiel.libelle.includes(` ${fr(critere.paliers[i])} `), `${famille} : ${critere.paliers[i]} absent de « ${officiel.libelle} »`);

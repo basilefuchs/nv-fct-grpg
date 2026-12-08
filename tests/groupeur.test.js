@@ -1,10 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { grouper } from "../src/groupeur.js";
+import { lire, tables } from "./tables.js";
 
-const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
-const tables = lire("../tables.json");
 const hanche = lire("../exemples/hanche.json").sejour;
 
 // Séjour minimal : un seul problème, aucune ressource, aucune mesure.
@@ -23,22 +21,27 @@ test("exemple de la hanche : racine, score et devenir des autres problèmes", ()
   assert.equal(r.domaine.code, "19");
   assert.equal(r.type.code, "C");
   assert.equal(r.racine.code, "19C-S72");
-  // Dénutrition sévère et KDIGO 2 : niveau 3, poids 21. Âge : niveau 2, poids 10.
-  // 21 + 21 × 0,86 + 10 × 0,86² ; à poids égal, l'ordre des familles est alphabétique.
-  assert.equal(r.severite.score, 46.46);
-  assert.deepEqual(r.severite.facteurs.map((f) => f.famille), ["denutrition", "ira", "age"]);
-  assert.deepEqual(r.severite.facteurs.map((f) => f.niveau), [3, 3, 2]);
-  assert.deepEqual(r.severite.facteurs.map((f) => f.origine), ["CMA E43", "choix v0", "choix v0"]);
-  assert.deepEqual(r.severite.facteurs.map((f) => f.contribution), [21, 18.06, 7.4]);
+  // Thrombose veineuse (CMA par défaut), dénutrition sévère et KDIGO 2 : niveau 3, poids 21.
+  // Âge : niveau 2, poids 10. Score : 21 + 21 × 0,86 + 21 × 0,86² + 10 × 0,86³.
+  // À poids égal, l'ordre des familles est alphabétique.
+  assert.equal(r.severite.score, 60.95);
+  assert.deepEqual(r.severite.facteurs.map((f) => f.famille), ["cma:I80", "denutrition", "ira", "age"]);
+  assert.deepEqual(r.severite.facteurs.map((f) => f.niveau), [3, 3, 3, 2]);
+  assert.deepEqual(r.severite.facteurs.map((f) => f.origine), ["CMA I80.2", "CMA E43", "choix v0", "choix v0"]);
+  assert.deepEqual(r.severite.facteurs.map((f) => f.contribution), [21, 18.06, 15.53, 6.36]);
   assert.deepEqual(
     r.severite.autresProblemes.map((p) => [p.id, p.statut]),
     [
       ["p2", "objectivé"],
       ["p3", "objectivé"],
       ["p4", "non objectivé"],
-      ["p5", "sans critère dans les tables"],
+      ["p5", "hors liste des CMA"],
+      ["p6", "exclu par le problème principal"],
+      ["p7", "retenu par défaut"],
     ],
   );
+  // Le delirium est une CMA de niveau 3, mais sa liste d'exclusion contient S72, le problème principal.
+  assert.match(r.severite.autresProblemes[4].detail, /élément S72$/);
   assert.equal(r.trace.length, 6);
 });
 
@@ -131,8 +134,68 @@ test("un problème mentionné sans mesure ne pèse rien", () => {
     }),
     tables,
   );
+  // N17.9 est une CMA de niveau 3, mais une famille à critère ne retombe pas sur la règle par défaut.
   assert.equal(r.severite.score, 0);
   assert.equal(r.severite.autresProblemes[0].statut, "non objectivé");
+});
+
+test("règle par défaut : un problème hors famille compte au niveau officiel de son code", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Fracture du col", cim10: "S72.0", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Embolie pulmonaire", cim10: "I26.9", type: "traitement", motif_admission: false },
+        { id: "p3", libelle: "Hypertension artérielle", cim10: "I10", type: "surveillance", motif_admission: false },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.severite.score, 21); // I26.9 est une CMA de niveau 3
+  assert.equal(r.severite.facteurs[0].origine, "CMA I26.9");
+  assert.deepEqual(r.severite.autresProblemes.map((p) => p.statut), ["retenu par défaut", "hors liste des CMA"]);
+});
+
+test("règle par défaut : le problème principal exclut la CMA quand la liste officielle le dit", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Embolie pulmonaire avec cœur pulmonaire aigu", cim10: "I26.0", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Embolie pulmonaire", cim10: "I26.9", type: "traitement", motif_admission: false },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.severite.score, 0);
+  assert.equal(r.severite.autresProblemes[0].statut, "exclu par le problème principal");
+  assert.match(r.severite.autresProblemes[0].detail, /liste d'exclusion 436 de la CMA I26\.9, élément I26-I28/);
+});
+
+test("règle par défaut : un seul facteur par catégorie CIM-10", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Fracture du col", cim10: "S72.0", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Embolie pulmonaire", cim10: "I26.9", type: "traitement", motif_admission: false },
+        { id: "p3", libelle: "Embolie pulmonaire avec cœur pulmonaire aigu", cim10: "I26.0", type: "traitement", motif_admission: false },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.severite.facteurs.length, 1);
+  assert.deepEqual(r.severite.autresProblemes.map((p) => p.statut), ["retenu par défaut", "déjà compté"]);
+});
+
+test("règle par défaut : une CMA sans liste d'exclusion n'est exclue par aucun problème principal", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Pneumonie", cim10: "J18.9", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Résistance", cim10: "U84.1", type: "traitement", motif_admission: false },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.severite.autresProblemes[0].statut, "retenu par défaut");
 });
 
 test("une mesure objective compte même si le problème n'est pas mentionné", () => {

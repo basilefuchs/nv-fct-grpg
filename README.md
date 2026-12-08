@@ -29,7 +29,7 @@ Les actes ne viennent jamais du texte. Ils sont saisis à part, comme le ferait 
 3. **Domaine.** Le chapitre CIM-10 du problème principal.
 4. **Type.** Chirurgical, interventionnel ou médical, selon les actes classants rattachés au problème principal.
 5. **Racine.** Domaine + type + catégorie CIM-10, par exemple `19C-S72`.
-6. **Sévérité.** Un facteur compte s'il est objectivé par les mesures, pas parce qu'il est mentionné. Un seul stade par famille, exclusion de la famille du problème principal. Chaque stade porte un niveau de 2 à 4, qui donne son poids. Le score est la somme des poids triés par ordre décroissant, chacun amorti de 0,86 par rang.
+6. **Sévérité.** Deux voies pour qu'un problème pèse. Si sa famille a un critère, les mesures doivent l'objectiver : la mention ne suffit pas. Sinon, la règle par défaut s'applique : le problème compte au niveau de son code dans la liste officielle des CMA, sauf si le problème principal l'exclut. Chaque facteur porte un niveau de 2 à 4, qui donne son poids. Le score est la somme des poids triés par ordre décroissant, chacun amorti de 0,86 par rang.
 
 La sortie porte la trace de chaque étape : règle appliquée et faits utilisés.
 
@@ -66,7 +66,22 @@ Ajouter un seuil simple, c'est ajouter une entrée à la table, sans toucher au 
 
 **Poids des niveaux.** Ils viennent des tarifs des GHS de la campagne 2026, secteur public. Sur les 502 racines à quatre niveaux, le tarif du niveau 2 vaut en médiane 1,953 fois celui du niveau 1, celui du niveau 3 vaut 3,107 fois, celui du niveau 4 vaut 4,864 fois. Poids = (rapport − 1) × 10, arrondi : 10, 21 et 39. `scripts/poids_par_niveau.mjs` refait le calcul.
 
-La liste des CMA et les tarifs sont repris du dépôt [CHU-Brest/pmsi-plus](https://github.com/CHU-Brest/pmsi-plus), qui publie les référentiels de l'ATIH en JSON.
+### Règle par défaut
+
+Un problème qui n'appartient à aucune famille du tableau suit la liste officielle des CMA, version 2026 : 4 808 codes, chacun avec son niveau et sa liste d'exclusion par le DP.
+
+- Son code figure dans la liste : il compte à ce niveau. Ici, comme dans la règle officielle, la mention suffit.
+- Le problème principal figure dans la liste d'exclusion de ce code : il ne compte pas. Le problème principal tient lieu de DP.
+- Deux problèmes de la même catégorie CIM-10 : un seul facteur, au niveau le plus élevé.
+- Son code est absent de la liste : il ne pèse rien.
+
+La page dit le devenir de chaque problème : objectivé, non objectivé, retenu par défaut, exclu par le problème principal, déjà compté, hors liste des CMA.
+
+La lecture des listes d'exclusion (« A00 », « R05-R07 », « M0-M62.89* ») reprend celle de pmsi-plus. Les deux lectures ont été comparées sur les 4 808 CMA et 2 016 DP, soit 9,7 millions de paires, sans écart.
+
+### Sources
+
+La liste des CMA, ses exclusions et les tarifs sont repris du dépôt [CHU-Brest/pmsi-plus](https://github.com/CHU-Brest/pmsi-plus), qui publie les référentiels de l'ATIH en JSON. `referentiels/cma_exclusions.json` en est une copie conforme (commit `f4f5ed6`, millésime 2026-09-23) : pour la mettre à jour, recopier le fichier `docs/assets/data/groupage/cma_exclusions.json` de pmsi-plus.
 
 ## Fichiers
 
@@ -75,6 +90,8 @@ La liste des CMA et les tarifs sont repris du dépôt [CHU-Brest/pmsi-plus](http
 | `tables.json` | Les données : domaines, poids des ressources, mesures et unités, facteurs de sévérité. |
 | `src/groupeur.js` | Le groupeur. Ni réseau, ni horloge, ni hasard. |
 | `src/criteres.js` | L'évaluateur des critères de la table, et les calculs composites (KDIGO, dénutrition HAS). |
+| `src/cma.js` | La lecture de la liste officielle des CMA et de ses exclusions par le DP. |
+| `referentiels/cma_exclusions.json` | La liste des CMA de l'ATIH et ses listes d'exclusion, copiées de pmsi-plus. |
 | `scripts/poids_par_niveau.mjs` | Le calcul du poids des niveaux depuis les tarifs officiels. |
 | `src/extraction.js` | L'appel à Mistral, son schéma et sa consigne construits depuis les tables, le contrôle des preuves. |
 | `src/parhaf.js` | Le tirage d'un compte rendu dans PARHAF. |
@@ -108,7 +125,9 @@ Les catégories de ressources, les noms de mesures et leurs unités sont ceux de
 ## Limites de la v0
 
 - **Score non calibré.** Les poids des niveaux viennent de tarifs faits pour un seul niveau par séjour ; les additionner, même amortis, n'a pas été calibré sur des coûts. Les poids des ressources restent fictifs. La page montre une mécanique, pas la valeur d'une classification.
-- **Quatorze familles.** La liste des CMA compte 4 808 codes dans 739 catégories. Seules les familles du tableau ci-dessus ont un critère ; un problème d'une autre famille ne pèse rien.
+- **Quatorze familles à critère.** La liste des CMA compte 4 808 codes dans 739 catégories. Hors des quatorze familles du tableau, la règle par défaut ne demande aucune preuve chiffrée.
+- **Code exact.** La règle par défaut cherche le code tel qu'il est relevé. Un code moins précis que celui de la liste, par exemple sans son extension française, ne compte pas.
+- **Exclusions par la racine.** 1 000 CMA ont aussi une liste d'exclusion par la racine de GHM. Elle n'est pas appliquée : le groupeur ne calcule pas la racine officielle.
 - **Racines génériques.** Le domaine est le chapitre CIM-10 et la racine en découle. Il n'y a pas de table de décision, ni de règle prioritaire (nouveau-né, greffe, polytraumatisme).
 - **Codes CIM-10.** Seule leur forme est contrôlée, pas leur existence.
 - **Nature des actes.** Elle est saisie à la main, faute de table des actes classants.
