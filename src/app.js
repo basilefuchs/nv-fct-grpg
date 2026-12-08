@@ -14,7 +14,9 @@ import { tirerCrhParhaf } from "./parhaf.js";
 
 const $ = (id) => document.getElementById(id);
 const fr = (nombre) => String(nombre).replace(".", ",");
+// Les tables du groupeur : celles du démonstrateur et le référentiel officiel des CMA.
 const tables = await (await fetch("tables.json")).json();
+tables.referentielCma = await (await fetch("referentiels/cma_exclusions.json")).json();
 
 function el(balise, texte = "", classe = "") {
   const noeud = document.createElement(balise);
@@ -217,12 +219,12 @@ function afficher(resultat, sejour) {
   if (severite.facteurs.length === 0) {
     zone.append(el("p", "Aucun facteur objectivé par les mesures.", "aide"));
   } else {
-    zone.append(el("p", "Poids × coefficient d'amortissement = contribution au score.", "aide"));
+    zone.append(el("p", "Poids du niveau × coefficient d'amortissement = contribution au score.", "aide"));
     zone.append(
       liste(
         severite.facteurs.map((f) => ({
           titre: f.libelle,
-          detail: `${f.detail}. ${f.reference}.`,
+          detail: `${f.detail}. Niveau ${f.niveau} (${f.origine}). Critère : ${f.reference}.`,
           valeur: `${fr(f.poids)} × ${fr(f.coefficient)} = ${fr(f.contribution)}`,
         })),
       ),
@@ -237,7 +239,8 @@ function afficher(resultat, sejour) {
     const lignes = severite.autresProblemes.map((p) => {
       const ligne = el("li");
       ligne.append(el("span", `${p.id} ${p.libelle}, ${p.cim10}`, "titre"));
-      ligne.append(el("span", p.statut, `statut ${p.statut === "objectivé" ? "oui" : "non"}`));
+      const compte = p.statut === "objectivé" || p.statut === "retenu par défaut";
+      ligne.append(el("span", p.statut, `statut ${compte ? "oui" : "non"}`));
       if (p.detail) ligne.append(el("span", p.detail, "detail"));
       ligne.append(citation(probleme(p.id)?.preuve));
       return ligne;
@@ -294,4 +297,5 @@ $("charger-exemple").addEventListener("click", chargerExemple);
 $("tirer-parhaf").addEventListener("click", chargerParhaf);
 $("relever").addEventListener("click", relever);
 $("grouper").addEventListener("click", lancerGroupage);
-$("version-tables").textContent = `Tables ${tables.version}. ${tables.avertissement}`;
+$("version-tables").textContent =
+  `Tables ${tables.version}, liste des CMA du ${tables.referentielCma.millesime}. ${tables.avertissement}`;

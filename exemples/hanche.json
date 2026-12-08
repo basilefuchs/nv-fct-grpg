@@ -1,7 +1,7 @@
 {
   "titre": "Fracture du col chez une patiente de 82 ans",
   "origine": "Texte fictif rédigé pour ce démonstrateur. Il ne vient pas de PARHAF.",
-  "crh": "COMPTE RENDU D'HOSPITALISATION\n(exemple fictif, rédigé pour ce démonstrateur)\n\nPatiente de 82 ans, vivant seule à domicile, admise par les urgences pour une chute mécanique avec impotence fonctionnelle du membre inférieur droit.\n\nAntécédents : hypertension artérielle traitée par amlodipine et hydrochlorothiazide, arthrose.\n\nHistoire de la maladie : la radiographie du bassin confirme une fracture du col du fémur droit. Pose d'une prothèse totale de hanche droite le lendemain de l'admission, sans complication peropératoire.\n\nÉvolution : au deuxième jour postopératoire, dégradation de la fonction rénale avec une créatinine à 168 µmol/L pour une créatinine de base à 80 µmol/L, d'évolution favorable après réhydratation et arrêt de l'hydrochlorothiazide. Anémie postopératoire avec une hémoglobine au plus bas à 8,4 g/dL, ayant nécessité la transfusion de 2 concentrés de globules rouges. Poursuite de l'amlodipine, pression artérielle équilibrée.\n\nSur le plan nutritionnel : poids de 44 kg pour un poids habituel de 52 kg il y a 4 mois, IMC à 17,6 kg/m², albuminémie à 28 g/L. Mise en place de compléments nutritionnels oraux.\n\nSortie au dixième jour vers un service de soins médicaux et de réadaptation.\n\nConclusion : fracture du col fémoral droit traitée par prothèse totale de hanche. Insuffisance rénale aiguë fonctionnelle. Dénutrition sévère. Anémie postopératoire transfusée.",
+  "crh": "COMPTE RENDU D'HOSPITALISATION\n(exemple fictif, rédigé pour ce démonstrateur)\n\nPatiente de 82 ans, vivant seule à domicile, admise par les urgences pour une chute mécanique avec impotence fonctionnelle du membre inférieur droit.\n\nAntécédents : hypertension artérielle traitée par amlodipine et hydrochlorothiazide, arthrose.\n\nHistoire de la maladie : la radiographie du bassin confirme une fracture du col du fémur droit. Pose d'une prothèse totale de hanche droite le lendemain de l'admission, sans complication peropératoire.\n\nÉvolution : au deuxième jour postopératoire, dégradation de la fonction rénale avec une créatinine à 168 µmol/L pour une créatinine de base à 80 µmol/L, d'évolution favorable après réhydratation et arrêt de l'hydrochlorothiazide. Anémie postopératoire avec une hémoglobine au plus bas à 8,4 g/dL, ayant nécessité la transfusion de 2 concentrés de globules rouges. Poursuite de l'amlodipine, pression artérielle équilibrée. Épisode de confusion postopératoire au troisième jour, régressif en 48 heures. Thrombose veineuse profonde surale gauche au sixième jour, confirmée par l'écho-doppler et traitée par anticoagulation curative.\n\nSur le plan nutritionnel : poids de 44 kg pour un poids habituel de 52 kg il y a 4 mois, IMC à 17,6 kg/m², albuminémie à 28 g/L. Mise en place de compléments nutritionnels oraux.\n\nSortie au dixième jour vers un service de soins médicaux et de réadaptation.\n\nConclusion : fracture du col fémoral droit traitée par prothèse totale de hanche. Insuffisance rénale aiguë fonctionnelle. Dénutrition sévère. Anémie postopératoire transfusée. Syndrome confusionnel postopératoire régressif. Thrombose veineuse profonde surale gauche.",
   "actes": [
     {
       "ccam": "NEKA020",
@@ -10,7 +10,11 @@
     }
   ],
   "sejour": {
-    "patient": { "age": 82, "sexe": "F", "preuve": "Patiente de 82 ans" },
+    "patient": {
+      "age": 82,
+      "sexe": "F",
+      "preuve": "Patiente de 82 ans"
+    },
     "problemes": [
       {
         "id": "p1",
@@ -56,6 +60,24 @@
         "motif_admission": false,
         "preuve": "pression artérielle équilibrée",
         "confiance": 0.8
+      },
+      {
+        "id": "p6",
+        "libelle": "Syndrome confusionnel postopératoire",
+        "cim10": "F05.0",
+        "type": "traitement",
+        "motif_admission": false,
+        "preuve": "Épisode de confusion postopératoire au troisième jour",
+        "confiance": 0.86
+      },
+      {
+        "id": "p7",
+        "libelle": "Thrombose veineuse profonde surale gauche",
+        "cim10": "I80.2",
+        "type": "traitement",
+        "motif_admission": false,
+        "preuve": "Thrombose veineuse profonde surale gauche au sixième jour",
+        "confiance": 0.94
       }
     ],
     "ressources": [
@@ -75,14 +97,54 @@
       }
     ],
     "mesures": [
-      { "nom": "creatinine_max", "valeur": 168, "unite": "µmol/L", "preuve": "une créatinine à 168 µmol/L" },
-      { "nom": "creatinine_base", "valeur": 80, "unite": "µmol/L", "preuve": "une créatinine de base à 80 µmol/L" },
-      { "nom": "hemoglobine_min", "valeur": 8.4, "unite": "g/dL", "preuve": "une hémoglobine au plus bas à 8,4 g/dL" },
-      { "nom": "poids", "valeur": 44, "unite": "kg", "preuve": "poids de 44 kg" },
-      { "nom": "poids_habituel", "valeur": 52, "unite": "kg", "preuve": "un poids habituel de 52 kg" },
-      { "nom": "duree_perte_poids", "valeur": 4, "unite": "mois", "preuve": "il y a 4 mois" },
-      { "nom": "imc", "valeur": 17.6, "unite": "kg/m2", "preuve": "IMC à 17,6 kg/m²" },
-      { "nom": "albumine", "valeur": 28, "unite": "g/L", "preuve": "albuminémie à 28 g/L" }
+      {
+        "nom": "creatinine_max",
+        "valeur": 168,
+        "unite": "µmol/L",
+        "preuve": "une créatinine à 168 µmol/L"
+      },
+      {
+        "nom": "creatinine_base",
+        "valeur": 80,
+        "unite": "µmol/L",
+        "preuve": "une créatinine de base à 80 µmol/L"
+      },
+      {
+        "nom": "hemoglobine_min",
+        "valeur": 8.4,
+        "unite": "g/dL",
+        "preuve": "une hémoglobine au plus bas à 8,4 g/dL"
+      },
+      {
+        "nom": "poids",
+        "valeur": 44,
+        "unite": "kg",
+        "preuve": "poids de 44 kg"
+      },
+      {
+        "nom": "poids_habituel",
+        "valeur": 52,
+        "unite": "kg",
+        "preuve": "un poids habituel de 52 kg"
+      },
+      {
+        "nom": "duree_perte_poids",
+        "valeur": 4,
+        "unite": "mois",
+        "preuve": "il y a 4 mois"
+      },
+      {
+        "nom": "imc",
+        "valeur": 17.6,
+        "unite": "kg/m2",
+        "preuve": "IMC à 17,6 kg/m²"
+      },
+      {
+        "nom": "albumine",
+        "valeur": 28,
+        "unite": "g/L",
+        "preuve": "albuminémie à 28 g/L"
+      }
     ]
   }
 }

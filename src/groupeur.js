@@ -2,6 +2,7 @@
 // Fonction pure : ni réseau, ni horloge, ni hasard. Mêmes faits et mêmes tables, même sortie.
 // Le séjour reçu n'est jamais modifié.
 
+import { elementExcluant, indexerCma } from "./cma.js";
 import { evaluerCriteres } from "./criteres.js";
 
 const FORMAT_CIM10 = /^[A-Z][0-9]{2}[0-9A-Z+]{0,4}$/;
@@ -176,30 +177,30 @@ function typePriseEnCharge(principal, sejour) {
   return { code: "M", libelle: "médical", regle: "aucun acte classant rattaché au problème principal" };
 }
 
-// Étape 6. Un facteur compte s'il est objectivé par les mesures, pas parce qu'il est mentionné.
+// Étape 6. Deux voies pour qu'un problème pèse sur la sévérité.
+//   - Sa famille a un critère : les mesures doivent l'objectiver, la mention ne suffit pas.
+//   - Aucune famille ne le couvre : règle par défaut, celle de la liste officielle des CMA.
+//     Le problème relevé compte au niveau de son code, sauf si le problème principal l'exclut.
 function scoreSeverite(sejour, mesures, principal, tables) {
-  const criteres = evaluerCriteres(mesures, sejour.patient.age);
+  const criteres = evaluerCriteres(mesures, sejour.patient.age, tables);
   const dansFamille = (probleme, famille) =>
     tables.facteurs[famille].cim10.some((prefixe) => normaliserCode(probleme.cim10).startsWith(prefixe));
+  const autres = sejour.problemes.filter((p) => p.id !== principal.id);
 
-  const objectives = Object.keys(tables.facteurs)
-    .filter((famille) => criteres[famille].stade > 0)
-    .map((famille) => {
-      const definition = tables.facteurs[famille];
-      const stade = definition.stades[criteres[famille].stade - 1];
-      return {
-        famille,
-        libelle: `${definition.libelle} : ${stade.libelle}`,
-        poids: stade.poids,
-        detail: criteres[famille].detail,
-        reference: definition.reference,
-      };
-    });
-
+  const objectives = facteursObjectives(criteres, tables);
   // Exclusion : un facteur de la même famille que le problème principal ne s'ajoute pas à lui.
   const exclus = objectives.filter((f) => dansFamille(principal, f.famille));
-  const facteurs = objectives
-    .filter((f) => !dansFamille(principal, f.famille))
+
+  // Les problèmes d'une famille à critère suivent ce critère ; les autres, la règle par défaut.
+  const familleDe = (p) => Object.keys(tables.facteurs).find((f) => dansFamille(p, f));
+  const parDefaut = regleParDefaut(autres.filter((p) => !familleDe(p)), principal, tables);
+  const devenir = (p) => {
+    const famille = familleDe(p);
+    if (!famille) return parDefaut.devenir.get(p.id);
+    return { statut: criteres[famille].stade > 0 ? "objectivé" : "non objectivé", detail: criteres[famille].detail };
+  };
+
+  const facteurs = [...objectives.filter((f) => !exclus.includes(f)), ...parDefaut.facteurs]
     .sort((a, b) => b.poids - a.poids || (a.famille < b.famille ? -1 : 1))
     .map((f, rang) => {
       const coefficient = tables.amortissement ** rang;
@@ -207,16 +208,72 @@ function scoreSeverite(sejour, mesures, principal, tables) {
     });
   const score = arrondir(somme(facteurs.map((f, rang) => f.poids * tables.amortissement ** rang)));
 
-  // Ce que deviennent les autres problèmes mentionnés dans le compte rendu.
-  const autresProblemes = sejour.problemes
-    .filter((p) => p.id !== principal.id)
-    .map((p) => {
-      const famille = Object.keys(tables.facteurs).find((f) => dansFamille(p, f));
-      const base = { id: p.id, libelle: p.libelle, cim10: p.cim10 };
-      if (!famille) return { ...base, statut: "sans critère dans les tables", detail: "" };
-      const objective = criteres[famille].stade > 0;
-      return { ...base, statut: objective ? "objectivé" : "non objectivé", detail: criteres[famille].detail };
-    });
-
+  const autresProblemes = autres.map((p) => ({ id: p.id, libelle: p.libelle, cim10: p.cim10, ...devenir(p) }));
   return { score, facteurs, exclus, autresProblemes };
+}
+
+// Un facteur par famille dont le critère est rempli, au niveau de son stade.
+function facteursObjectives(criteres, tables) {
+  return Object.keys(tables.facteurs)
+    .filter((famille) => criteres[famille].stade > 0)
+    .map((famille) => {
+      const definition = tables.facteurs[famille];
+      const stade = definition.stades[criteres[famille].stade - 1];
+      return {
+        famille,
+        libelle: `${definition.libelle} : ${stade.libelle}`,
+        niveau: stade.niveau,
+        origine: stade.origine,
+        poids: tables.niveaux.poids[stade.niveau],
+        detail: criteres[famille].detail,
+        reference: definition.critere.reference,
+      };
+    });
+}
+
+// Règle par défaut. Renvoie les facteurs retenus et le devenir de chaque problème : { statut, detail }.
+// Les exclusions par la racine de GHM ne sont pas appliquées : le groupeur ne calcule pas la racine officielle.
+function regleParDefaut(problemes, principal, tables) {
+  const cma = indexerCma(tables.referentielCma);
+  const devenir = new Map();
+  const candidats = [];
+  for (const p of problemes) {
+    const ligne = cma.get(normaliserCode(p.cim10));
+    if (!ligne) {
+      devenir.set(p.id, { statut: "hors liste des CMA", detail: "" });
+      continue;
+    }
+    const element = elementExcluant(tables.referentielCma, ligne.listeDp, principal.cim10);
+    if (element) {
+      devenir.set(p.id, {
+        statut: "exclu par le problème principal",
+        detail: `liste d'exclusion ${ligne.listeDp} de la CMA ${ligne.code}, élément ${element}`,
+      });
+      continue;
+    }
+    candidats.push({ probleme: p, ligne, categorie: normaliserCode(p.cim10).slice(0, 3) });
+  }
+
+  // Un seul facteur par catégorie CIM-10 : le niveau le plus élevé, le premier listé à égalité.
+  const facteurs = [];
+  for (const c of candidats) {
+    const retenu = candidats
+      .filter((autre) => autre.categorie === c.categorie)
+      .reduce((a, b) => (b.ligne.niveau > a.ligne.niveau ? b : a));
+    if (retenu !== c) {
+      devenir.set(c.probleme.id, { statut: "déjà compté", detail: `même catégorie ${c.categorie} que ${retenu.probleme.id}` });
+      continue;
+    }
+    devenir.set(c.probleme.id, { statut: "retenu par défaut", detail: `CMA de niveau ${c.ligne.niveau}, sans critère objectif dans les tables` });
+    facteurs.push({
+      famille: `cma:${c.categorie}`,
+      libelle: `${c.probleme.libelle} : CMA par défaut`,
+      niveau: c.ligne.niveau,
+      origine: `CMA ${c.ligne.code}`,
+      poids: tables.niveaux.poids[c.ligne.niveau],
+      detail: "problème relevé dans le compte rendu",
+      reference: "liste des CMA, la mention suffit",
+    });
+  }
+  return { facteurs, devenir };
 }

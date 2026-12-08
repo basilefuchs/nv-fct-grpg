@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import {
   assemblerSejour,
   consigne,
@@ -9,9 +8,8 @@ import {
   schemaFaits,
 } from "../src/extraction.js";
 import { grouper } from "../src/groupeur.js";
+import { lire, tables } from "./tables.js";
 
-const lire = (chemin) => JSON.parse(readFileSync(new URL(chemin, import.meta.url), "utf8"));
-const tables = lire("../tables.json");
 const exemple = lire("../exemples/hanche.json");
 
 test("le schéma ne laisse au modèle ni les actes, ni d'autres noms que ceux des tables", () => {
