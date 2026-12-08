@@ -1,0 +1,397 @@
+/* Une fiche de groupage : papier clair, encre bleu-noir, un tampon pour la racine,
+   un surligneur pour les extraits du compte rendu. Polices du système : aucune requête tierce. */
+
+:root {
+  --papier: #f2f4ef;
+  --feuille: #fbfcfa;
+  --encre: #1b2230;
+  --encre-douce: #556070;
+  --filet: #c5ccc4;
+  --tampon: #3a2e9b;
+  --sur-tampon: #ffffff;
+  --surligneur: #ffe766;
+  --refus: #a32618;
+  --alerte: #7a5200;
+  --police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --machine: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #15181d;
+    --feuille: #1c2026;
+    --encre: #e7e9e4;
+    --encre-douce: #a3abb5;
+    --filet: #3a4048;
+    --tampon: #b3abff;
+    --sur-tampon: #15181d;
+    --surligneur: #6b5a00;
+    --refus: #ff8a7a;
+    --alerte: #f0c060;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 44rem;
+  padding: 1.5rem 1.25rem 3rem;
+  background: var(--papier);
+  color: var(--encre);
+  font: 1rem/1.55 var(--police);
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.1875rem;
+  font-weight: 650;
+}
+
+h3 {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+p {
+  margin: 0.4rem 0;
+}
+
+/* En-tête */
+
+.chapeau {
+  margin: 0.6rem 0 1rem;
+  font-size: 1.0625rem;
+}
+
+.mise-en-garde {
+  margin: 0 0 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.mise-en-garde strong,
+mark {
+  background: var(--surligneur);
+  color: inherit;
+  padding: 0.05em 0.25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Étapes : le numéro de rubrique d'un formulaire */
+
+.etape {
+  border-top: 1px solid var(--filet);
+  padding: 1.4rem 0 1.6rem;
+}
+
+.numero {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1.5px solid var(--encre);
+  font: 600 0.9375rem var(--machine);
+}
+
+.aide {
+  color: var(--encre-douce);
+  font-size: 0.9375rem;
+}
+
+/* Champs */
+
+label {
+  display: block;
+  margin: 0.8rem 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--filet);
+  border-radius: 3px;
+  background: var(--feuille);
+  color: var(--encre);
+  font: 1rem/1.45 var(--police);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.code {
+  font-family: var(--machine);
+  font-size: 0.875rem;
+}
+
+.champs {
+  display: grid;
+  gap: 0 1rem;
+}
+
+@media (min-width: 36rem) {
+  .champs {
+    grid-template-columns: 1fr 15rem;
+  }
+}
+
+/* Boutons */
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0 0.4rem;
+}
+
+button {
+  padding: 0.6rem 0.95rem;
+  border: 1.5px solid var(--encre);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--encre);
+  font: 600 1rem var(--police);
+  cursor: pointer;
+}
+
+button.principal {
+  border-color: var(--tampon);
+  background: var(--tampon);
+  color: var(--sur-tampon);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+:is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--tampon);
+  outline-offset: 2px;
+}
+
+/* Messages d'état */
+
+.etat {
+  min-height: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.etat.alerte {
+  color: var(--alerte);
+}
+
+.etat.erreur {
+  color: var(--refus);
+}
+
+.reference {
+  border-left: 3px solid var(--filet);
+  padding-left: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+/* Actes */
+
+.acte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  align-items: end;
+  gap: 0 0.8rem;
+  border-bottom: 1px dashed var(--filet);
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.2rem;
+}
+
+.acte-retirer {
+  justify-self: start;
+  margin: 0.8rem 0;
+}
+
+/* Résultat : le tampon est le seul élément appuyé de la page */
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem 1.6rem;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.tampon {
+  margin: 0.5rem 0.4rem;
+  padding: 0.2em 0.5em;
+  border: 3px solid var(--tampon);
+  border-radius: 6px;
+  outline: 1px solid var(--tampon);
+  outline-offset: 3px;
+  color: var(--tampon);
+  font: 700 clamp(1.75rem, 8vw, 2.4rem) / 1.2 var(--machine);
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  animation: tamponner 160ms ease-out;
+}
+
+@keyframes tamponner {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tampon {
+    animation: none;
+  }
+}
+
+.racine-libelle {
+  font-weight: 650;
+}
+
+.score {
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.refus {
+  border: 1.5px solid var(--refus);
+  border-radius: 3px;
+  padding: 0.7rem 0.9rem;
+  color: var(--refus);
+  font-weight: 600;
+}
+
+/* Listes du résultat */
+
+.lignes,
+.problemes,
+.trace {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+}
+
+.lignes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--filet);
+  padding: 0.55rem 0;
+}
+
+.problemes li {
+  border-top: 1px solid var(--filet);
+  padding: 0.55rem 0;
+}
+
+.titre {
+  font-weight: 600;
+}
+
+.lignes .titre,
+.detail,
+.regle {
+  display: block;
+}
+
+.detail {
+  color: var(--encre-douce);
+  font-size: 0.9375rem;
+}
+
+.valeur {
+  flex: none;
+  font-family: var(--machine);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.statut {
+  margin-left: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 0.35em;
+  color: var(--encre-douce);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.statut.oui {
+  color: var(--tampon);
+}
+
+.citation {
+  font-size: 0.9375rem;
+}
+
+.citation mark::before {
+  content: "« ";
+}
+
+.citation mark::after {
+  content: " »";
+}
+
+.trace li {
+  border-left: 2px solid var(--filet);
+  margin: 0.7rem 0;
+  padding-left: 0.9rem;
+}
+
+.trace .titre {
+  display: block;
+}
+
+.trace .detail {
+  font-family: var(--machine);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+details {
+  margin-top: 1.2rem;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+pre {
+  overflow-x: auto;
+  border: 1px solid var(--filet);
+  background: var(--feuille);
+  padding: 0.8rem;
+}
+
+/* Pied */
+
+.pied {
+  border-top: 1px solid var(--filet);
+  padding-top: 1rem;
+  color: var(--encre-douce);
+  font-size: 0.875rem;
+}

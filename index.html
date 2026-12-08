@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- La page ne peut parler qu'à elle-même, à Mistral et au corpus PARHAF. Aucun script tiers. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.mistral.ai https://datasets-server.huggingface.co; base-uri 'none'; form-action 'none'">
+  <title>Groupeur par faits, démonstrateur</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="entete">
+    <h1>Groupeur par faits</h1>
+    <p class="chapeau">Collez un compte rendu fictif. Mistral en relève les faits, le groupeur les classe et montre pourquoi.</p>
+    <p class="mise-en-garde">
+      <strong>Données fictives uniquement.</strong>
+      Le texte collé part chez Mistral : n'y mettez jamais un vrai dossier patient.
+      Les tables et les poids sont fictifs, sans valeur tarifaire ni médicale.
+    </p>
+  </header>
+
+  <main>
+    <section class="etape" aria-labelledby="titre-cle">
+      <h2 id="titre-cle"><span class="numero">1</span>Clé Mistral</h2>
+      <div class="champs">
+        <label>Clé d'API
+          <input id="cle" type="password" autocomplete="off" spellcheck="false" placeholder="Collez votre clé">
+        </label>
+        <label>Modèle
+          <input id="modele" type="text" value="mistral-large-latest" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <p class="aide">La clé reste dans cette page et disparaît à sa fermeture. Elle n'est envoyée qu'à api.mistral.ai.</p>
+    </section>
+
+    <section class="etape" aria-labelledby="titre-sejour">
+      <h2 id="titre-sejour"><span class="numero">2</span>Séjour</h2>
+      <div class="boutons">
+        <button id="charger-exemple" type="button">Charger l'exemple intégré</button>
+        <button id="tirer-parhaf" type="button">Tirer un compte rendu de PARHAF</button>
+      </div>
+      <p id="etat-sejour" class="etat" role="status"></p>
+      <p id="reference" class="reference" hidden></p>
+
+      <label>Compte rendu d'hospitalisation
+        <textarea id="crh" rows="12" spellcheck="false" placeholder="Collez ici un compte rendu fictif"></textarea>
+      </label>
+
+      <h3>Actes, saisis à part</h3>
+      <p class="aide">Le modèle ne relève aucun acte. Ils viennent d'ici, comme d'une source structurée.</p>
+      <div id="actes"></div>
+      <button id="ajouter-acte" type="button">Ajouter un acte</button>
+
+      <div class="boutons">
+        <button id="relever" type="button" class="principal">Relever les faits avec Mistral</button>
+      </div>
+      <p id="etat-releve" class="etat" role="status"></p>
+    </section>
+
+    <section class="etape" aria-labelledby="titre-faits">
+      <h2 id="titre-faits"><span class="numero">3</span>Faits</h2>
+      <p class="aide">Corrigez-les ici avant de grouper : c'est l'étape de relecture.</p>
+      <label>Faits, au format JSON
+        <textarea id="faits" rows="14" spellcheck="false" class="code" placeholder="Les faits relevés apparaîtront ici"></textarea>
+      </label>
+      <div class="boutons">
+        <button id="grouper" type="button" class="principal">Grouper ces faits</button>
+      </div>
+      <p id="etat-faits" class="etat" role="status"></p>
+    </section>
+
+    <section class="etape" aria-labelledby="titre-resultat">
+      <h2 id="titre-resultat"><span class="numero">4</span>Résultat</h2>
+      <div id="resultat" aria-live="polite">
+        <p class="aide">Le résultat s'affichera ici après le groupage.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <p>Démonstrateur sous licence GPL-3.0. Comptes rendus PARHAF : projet PARTAGES, Health Data Hub, licences CC BY 4.0 et Etalab 2.0.</p>
+    <p id="version-tables"></p>
+  </footer>
+
+  <template id="modele-acte">
+    <div class="acte">
+      <label>Code CCAM
+        <input class="acte-ccam code" type="text" maxlength="9" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Libellé
+        <input class="acte-libelle" type="text" autocomplete="off">
+      </label>
+      <label>Nature
+        <select class="acte-nature">
+          <option value="">À choisir</option>
+          <option value="acte_operatoire">Classant opératoire</option>
+          <option value="acte_interventionnel">Classant non opératoire</option>
+          <option value="acte_autre">Non classant</option>
+        </select>
+      </label>
+      <button class="acte-retirer" type="button">Retirer</button>
+    </div>
+  </template>
+</body>
+</html>
