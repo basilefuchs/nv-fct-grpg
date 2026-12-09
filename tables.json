@@ -7,7 +7,7 @@
   "types_probleme": ["diagnostic", "traitement", "surveillance"],
 
   "niveaux": {
-    "source": "Tarifs des GHS de la campagne 2026, secteur public, repris de pmsi-plus. Sur les 502 racines à quatre niveaux, le tarif du niveau 2 vaut en médiane 1,953 fois celui du niveau 1, celui du niveau 3 vaut 3,107 fois, celui du niveau 4 vaut 4,864 fois. Poids = (rapport médian − 1) × 10, arrondi. Recalcul : scripts/poids_par_niveau.mjs.",
+    "source": "Tarifs des GHS de la campagne 2026, secteur public, repris de pmsi-plus. Sur les 513 racines à quatre niveaux, le tarif du niveau 2 vaut en médiane 1,956 fois celui du niveau 1, celui du niveau 3 vaut 3,109 fois, celui du niveau 4 vaut 4,861 fois. Poids = (rapport médian − 1) × 10, arrondi. Recalcul : scripts/poids_par_niveau.mjs.",
     "poids": { "2": 10, "3": 21, "4": 39 }
   },
 

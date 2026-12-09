@@ -6,7 +6,7 @@ import { elementExcluant, indexerCma } from "./cma.js";
 import { evaluerCriteres } from "./criteres.js";
 
 const FORMAT_CIM10 = /^[A-Z][0-9]{2}[0-9A-Z+]{0,4}$/;
-const ACTES_CLASSANTS = ["acte_operatoire", "acte_interventionnel"];
+export const ACTES_CLASSANTS = ["acte_operatoire", "acte_interventionnel"];
 
 // Un refus est un résultat prévu du groupeur (« groupe erreur »), pas une panne.
 class Refus extends Error {
