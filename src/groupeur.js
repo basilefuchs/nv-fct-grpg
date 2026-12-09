@@ -6,6 +6,7 @@ import { elementExcluant, indexerCma } from "./cma.js";
 import { evaluerCriteres } from "./criteres.js";
 
 const FORMAT_CIM10 = /^[A-Z][0-9]{2}[0-9A-Z+]{0,4}$/;
+const ACTES_CLASSANTS = ["acte_operatoire", "acte_interventionnel"];
 
 // Un refus est un résultat prévu du groupeur (« groupe erreur »), pas une panne.
 class Refus extends Error {
@@ -132,7 +133,8 @@ function controler(sejour, tables) {
   return valeurs;
 }
 
-// Étape 2. Le problème principal est calculé : celui qui a mobilisé le plus de ressources.
+// Étape 2. Le problème principal est le motif d'admission,
+// sauf si un autre problème porte des actes classants plus lourds.
 function problemePrincipal(sejour, tables) {
   const couts = sejour.problemes.map((p) => ({
     id: p.id,
@@ -140,19 +142,22 @@ function problemePrincipal(sejour, tables) {
     cout: arrondir(
       somme(
         sejour.ressources
-          .filter((r) => r.probleme === p.id)
+          .filter((r) => r.probleme === p.id && ACTES_CLASSANTS.includes(r.categorie))
           .map((r) => tables.ressources[r.categorie].poids * r.quantite),
       ),
     ),
   }));
   const maximum = Math.max(...couts.map((c) => c.cout));
-  const exAequo = sejour.problemes.filter((p, i) => couts[i].cout === maximum);
-  if (exAequo.length === 1) {
-    return { principal: exAequo[0], couts, regle: "coût maximal des ressources rattachées" };
+  const premiers = sejour.problemes.filter((p, i) => couts[i].cout === maximum);
+  const motif = premiers.find((p) => p.motif_admission === true);
+  if (motif) {
+    return { principal: motif, couts, regle: "motif d'admission : aucun autre problème ne porte d'actes classants plus lourds" };
   }
-  const motif = exAequo.find((p) => p.motif_admission === true);
-  if (motif) return { principal: motif, couts, regle: "égalité de coût : le motif d'admission l'emporte" };
-  return { principal: exAequo[0], couts, regle: "égalité de coût hors motif d'admission : premier problème listé" };
+  const regle =
+    premiers.length === 1
+      ? "actes classants plus lourds que ceux du motif d'admission"
+      : "actes classants plus lourds que ceux du motif d'admission ; à égalité, premier problème listé";
+  return { principal: premiers[0], couts, regle };
 }
 
 // Étape 3. En v0 le domaine est le chapitre CIM-10 ; aucune règle prioritaire.

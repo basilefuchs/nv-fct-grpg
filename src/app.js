@@ -204,7 +204,7 @@ function afficher(resultat, sejour) {
   zone.append(el("h3", "Problème principal"));
   zone.append(el("p", `${principal.id} ${principal.libelle}, ${principal.cim10}, ${principal.type}.`));
   zone.append(citation(probleme(principal.id)?.preuve));
-  zone.append(el("p", "Poids des ressources rattachées à chaque problème. Le plus élevé désigne le problème principal.", "aide"));
+  zone.append(el("p", "Poids des actes classants rattachés à chaque problème. Le motif d'admission est retenu, sauf si un autre problème en porte de plus lourds.", "aide"));
   zone.append(
     liste(
       couts.map((c) => ({

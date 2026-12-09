@@ -25,7 +25,7 @@ Les actes ne viennent jamais du texte. Ils sont saisis à part, comme le ferait 
 ## Les six étapes du groupeur
 
 1. **Contrôle.** Forme des codes, catégories et unités connues, un motif d'admission et un seul. Sinon, refus motivé.
-2. **Problème principal.** Il est calculé : c'est le problème dont les ressources rattachées pèsent le plus. À égalité, le motif d'admission.
+2. **Problème principal.** C'est le motif d'admission, sauf si un autre problème porte des actes classants plus lourds.
 3. **Domaine.** Le chapitre CIM-10 du problème principal.
 4. **Type.** Chirurgical, interventionnel ou médical, selon les actes classants rattachés au problème principal.
 5. **Racine.** Domaine + type + catégorie CIM-10, par exemple `19C-S72`.
