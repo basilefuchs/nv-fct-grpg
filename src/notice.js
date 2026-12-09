@@ -21,7 +21,6 @@ function remplirTables(tables) {
     nb_cma: milliers(tables.referentielCma.cma.length),
     nb_listes: milliers(Object.keys(tables.referentielCma.dp).length),
     millesime: new Date(tables.referentielCma.millesime).toLocaleDateString("fr-FR", { dateStyle: "long", timeZone: "UTC" }),
-    source_niveaux: tables.niveaux.source,
     actes_classants: ACTES_CLASSANTS.map((c) => `${tables.ressources[c].libelle.toLowerCase()}, poids ${fr(tables.ressources[c].poids)}`).join(" ; "),
   };
   poser(valeurs);
@@ -63,12 +62,12 @@ function remplirTables(tables) {
   tableau(
     "t-familles",
     ["Famille", "Stade", "Niveau", "Poids", "Origine du niveau"],
-    Object.values(tables.facteurs).flatMap((famille) =>
+    Object.entries(tables.facteurs).flatMap(([nom, famille]) =>
       famille.stades.map((stade, i) => {
         const cellules = [stade.libelle, stade.niveau, fr(tables.niveaux.poids[stade.niveau]), stade.origine];
         if (i > 0) return cellules;
         const codes = famille.cim10.length ? `Codes : ${famille.cim10.map(avecPoint).join(", ")}` : "Aucun code";
-        const tete = { texte: famille.libelle, details: [codes, `Critère : ${famille.critere.reference}`], lignes: famille.stades.length };
+        const tete = { texte: famille.libelle, details: [nom, codes, `Critère : ${famille.critere.reference}`], lignes: famille.stades.length };
         return [tete, ...cellules];
       }),
     ),
@@ -86,7 +85,7 @@ function deroulerExemple(exemple, tables) {
 
   tableau(
     "t-exemple-problemes",
-    ["Problème", "Code", "Type", "Motif d'admission"],
+    ["Problème", "Code", "Type de problème", "Motif d'admission"],
     sejour.problemes.map((p) => [`${p.id} ${p.libelle}`, p.cim10, p.type, p.motif_admission ? "oui" : ""]),
   );
   tableau(
@@ -142,6 +141,10 @@ try {
   deroulerExemple(await lire("exemples/hanche.json"), tables);
   remplirPoids(tables, await lire("referentiels/rapports_tarifs.json"));
 } catch (erreur) {
-  $("etat-notice").textContent = `Les tableaux n'ont pas pu être remplis. ${erreur.message}`;
+  $("etat-notice").textContent = `Une partie de la page n'a pas pu être remplie : des tableaux, l'exemple ou des figures peuvent manquer. ${erreur.message}`;
   $("etat-notice").hidden = false;
 }
+
+// Les tableaux et les figures allongent la page après son ouverture : un lien direct vers une partie
+// y retourne une fois la page remplie. Pas au rechargement ni au retour arrière : le navigateur s'en charge.
+if (performance.getEntriesByType("navigation")[0]?.type === "navigate" && location.hash) $(location.hash.slice(1))?.scrollIntoView();

@@ -11,7 +11,7 @@
 </head>
 <body class="notice">
   <header class="entete">
-    <p><a href="index.html">Retour au démonstrateur</a></p>
+    <p><a href="index.html">Ouvrir le démonstrateur</a></p>
     <h1>Notice technique</h1>
     <p class="chapeau">Ce que fait le groupeur par faits, étape par étape. Tables <span data-valeur="version"></span>.</p>
     <p class="mise-en-garde">
@@ -19,7 +19,7 @@
       Ce groupeur n'est pas la fonction de groupage officielle. Ses racines ne sont pas des racines de GHM,
       son score n'est pas un niveau de sévérité, et ses tables n'ont ni valeur tarifaire ni valeur médicale.
     </p>
-    <noscript><p class="etat erreur">Les tableaux de cette page sont remplis par un script : activez JavaScript pour les voir.</p></noscript>
+    <noscript><p class="etat erreur">Les tableaux, l'exemple, les figures et plusieurs nombres de cette page sont remplis par un script. Sans lui, ils manquent : activez JavaScript pour les voir.</p></noscript>
     <p id="etat-notice" class="etat erreur" role="status" hidden></p>
   </header>
 
@@ -43,7 +43,7 @@
     <section class="etape" id="objet" aria-labelledby="titre-objet">
       <h2 id="titre-objet"><span class="numero">1</span>Objet</h2>
       <p>Cette notice décrit le groupeur du démonstrateur : les faits qu'il reçoit, les six étapes qu'il applique et ce qu'il rend.</p>
-      <p>Elle décrit les tables <span data-valeur="version"></span>. Les tableaux de cette page sont lus dans ces tables à l'ouverture de la page, et l'exemple de la partie 7 est calculé par le groupeur lui-même : ils montrent ce que le groupeur utilise, pas une copie. Les matrices et les figures de la partie 8 sont calculées à l'ouverture de la page, elles aussi : la matrice 8.1 par le groupeur, les autres depuis les tables, la liste des CMA et le fichier des rapports de tarifs.</p>
+      <p>Elle décrit les tables <span data-valeur="version"></span>. Les tableaux des parties 3, 4, 5.2 et 5.5 sont lus dans ces tables à l'ouverture de la page, et l'exemple de la partie 7 est calculé par le groupeur lui-même : ils montrent ce que le groupeur utilise, pas une copie. Les tableaux des parties 2, 6 et 11 sont écrits à la main, comme les seuils de la partie 5.3, qui sont écrits dans le programme et non dans les tables. Les matrices et les figures de la partie 8 sont calculées à l'ouverture de la page, elles aussi : la matrice 8.1 par le groupeur, les autres depuis les tables, la liste des CMA et le fichier des rapports de tarifs.</p>
     </section>
 
     <section class="etape" id="vue" aria-labelledby="titre-vue">
@@ -56,7 +56,7 @@
           </thead>
           <tbody>
             <tr><td>Relevé</td><td>Un modèle de langue (Mistral)</td><td>Relève des faits dans le compte rendu d'hospitalisation, chacun avec un extrait du texte à l'appui. Il ne classe pas, ne calcule pas et ne relève aucun acte.</td></tr>
-            <tr><td>Relecture</td><td>La personne</td><td>Corrige les faits dans la page.</td></tr>
+            <tr><td>Relecture</td><td>La personne</td><td>Corrige les faits dans la page du démonstrateur.</td></tr>
             <tr><td>Groupage</td><td>Le groupeur</td><td>Classe les faits en six étapes et dit, pour chacune, la règle appliquée.</td></tr>
           </tbody>
         </table>
@@ -92,21 +92,21 @@
       <p>Une ressource porte une catégorie, une quantité et le problème auquel elle est rattachée.</p>
       <div class="defilant">
         <table id="t-ressources">
-          <caption>Catégories de ressources</caption>
+          <caption>Catégories de ressources. Sous chaque libellé, le nom de la catégorie dans les faits.</caption>
         </table>
       </div>
-      <p>Les actes ne viennent jamais du compte rendu. Ils sont saisis à part dans la page, chacun avec sa nature, et le modèle se borne à rattacher chaque acte à un problème. Chaque acte saisi devient une ressource de quantité 1.</p>
+      <p>Les actes ne viennent jamais du compte rendu. Ils sont saisis à part dans la page du démonstrateur, chacun avec sa nature : classant opératoire, classant non opératoire ou non classant. Le modèle se borne à rattacher chaque acte à un problème. Chaque acte saisi devient une ressource de quantité 1.</p>
 
       <h3>3.4 Mesures</h3>
-      <p>Une mesure porte un nom, une valeur et une unité. Elle n'est relevée que si sa valeur est écrite en chiffres dans le compte rendu. Une mesure « 1 = oui » vaut 1 quand le fait est affirmé dans le texte.</p>
+      <p>Une mesure porte un nom, une valeur et une unité. Elle n'est relevée que si sa valeur est écrite en chiffres dans le compte rendu. Une mesure « 1 = oui » fait exception : elle vaut 1 quand le fait est affirmé dans le texte.</p>
       <div class="defilant">
         <table id="t-mesures">
-          <caption>Mesures et unités admises. Le groupeur convertit chaque valeur dans la première unité de la liste.</caption>
+          <caption>Mesures et unités admises. Sous chaque libellé, le nom de la mesure dans les faits. Le groupeur convertit chaque valeur dans la première unité de la liste : il la multiplie par le nombre entre parenthèses.</caption>
         </table>
       </div>
 
       <h3>3.5 Ce que la page signale</h3>
-      <p>La page groupe d'elle-même dès que les faits sont relevés, puis à chaque demande. Avec le résultat, elle signale deux choses à relire. Aucune n'empêche le groupage. Si le groupage est refusé, elle ne les signale pas.</p>
+      <p>La page du démonstrateur groupe d'elle-même dès que les faits sont relevés, puis à chaque demande. Avec le résultat, elle signale deux choses à relire. Aucune n'empêche le groupage. Si le groupage est refusé, elle ne les signale pas.</p>
       <ul>
         <li>Un extrait à l'appui absent, ou qui ne se retrouve pas mot pour mot dans le compte rendu. Le contrôle porte sur le patient, les problèmes, les ressources lues dans le compte rendu et les mesures, pas sur les actes. La casse et la forme des apostrophes sont ignorées. Plusieurs espaces ou un retour à la ligne comptent pour une seule espace. Les accents comptent. Si la zone du compte rendu est vide, aucun extrait n'est signalé.</li>
         <li>Un problème dont la note de confiance est inférieure à <span data-valeur="seuil_confiance"></span>.</li>
@@ -129,13 +129,13 @@
         <li>Chaque ressource a une catégorie du tableau 3.3, une quantité supérieure à zéro et un problème de rattachement qui existe. Un acte que le modèle n'a rattaché à aucun problème fait donc refuser le séjour.</li>
         <li>Chaque mesure a un nom du tableau 3.4, une unité admise pour ce nom et une valeur numérique. Un même nom ne figure qu'une fois.</li>
       </ul>
-      <p>Un cas n'est pas prévu : une liste qui contient un élément vide (<code>null</code>). Le groupeur s'arrête alors sur une erreur, sans rendre de refus, et la page garde l'affichage précédent.</p>
+      <p>Un cas n'est pas prévu : une liste qui contient un élément vide (<code>null</code>). Le groupeur s'arrête alors sur une erreur, sans rendre de refus, et la page du démonstrateur garde l'affichage précédent.</p>
 
       <h3>4.2 Problème principal</h3>
       <p>Le problème principal est le motif d'admission, sauf si un autre problème porte des actes classants plus lourds.</p>
       <ul>
         <li>Les actes classants et leurs poids : <span data-valeur="actes_classants"></span>.</li>
-        <li>Le poids d'un problème est la somme, sur les actes classants qui lui sont rattachés, du poids de la catégorie multiplié par la quantité.</li>
+        <li>Le poids d'un problème est la somme des poids des actes classants qui lui sont rattachés. Un acte de quantité 2 compte deux fois. Ce poids ne sert qu'à cette étape : il n'entre pas dans le score de sévérité.</li>
         <li>Le problème de poids le plus élevé est retenu.</li>
         <li>À égalité avec le motif d'admission, le motif d'admission est retenu. Sans aucun acte classant, tous les poids sont nuls : c'est donc le motif d'admission.</li>
         <li>À égalité entre plusieurs autres problèmes, tous plus lourds que le motif d'admission, le premier de la liste est retenu.</li>
@@ -153,7 +153,7 @@
       </div>
 
       <h3>4.4 Type</h3>
-      <p>Le type se lit sur les actes classants rattachés au problème principal. Les actes rattachés à un autre problème ne comptent pas.</p>
+      <p>Le type du séjour est chirurgical, interventionnel ou médical. Ce n'est pas le type de problème de la partie 3.2. Il se lit sur les actes classants rattachés au problème principal. Les actes rattachés à un autre problème ne comptent pas.</p>
       <ul>
         <li>C, chirurgical : un acte classant opératoire au moins.</li>
         <li>K, interventionnel : sinon, un acte classant non opératoire au moins.</li>
@@ -174,7 +174,7 @@
       <h3>5.1 Deux voies</h3>
       <p>Un facteur de sévérité vient de l'une de deux voies.</p>
       <ul>
-        <li>Les familles à critère : <span data-valeur="nb_familles"></span> familles, chacune avec un critère chiffré, évalué sur les mesures et sur l'âge.</li>
+        <li>Les familles à critère : <span data-valeur="nb_familles"></span> familles, chacune avec un critère évalué sur les mesures et sur l'âge : des paliers, un fait affirmé ou un calcul.</li>
         <li>La règle par défaut : la liste officielle des CMA, pour les problèmes qui n'appartiennent à aucune famille.</li>
       </ul>
       <p>Un problème appartient à une famille quand son code commence par l'un des codes de cette famille. Le problème principal ne donne jamais de facteur.</p>
@@ -185,7 +185,7 @@
         <li>Critère rempli : la famille donne un facteur, au niveau de son stade. Il y a au plus un facteur par famille.</li>
         <li>Le facteur vient des mesures, pas de la liste des problèmes. Il est retenu même si aucun problème de la famille n'a été relevé.</li>
         <li>Critère non rempli : un problème de la famille ne pèse rien, même si son code figure dans la liste des CMA. La mention ne suffit pas.</li>
-        <li>Si le code du problème principal appartient à la famille, le facteur n'est pas ajouté.</li>
+        <li>Si le code du problème principal appartient à la famille, le facteur n'est pas ajouté. C'est la seule exclusion d'une famille à critère : les listes d'exclusion de la partie 5.4 ne sont pas lues, même quand le niveau vient d'un code de la liste des CMA.</li>
       </ul>
       <p>Un critère prend l'une de trois formes.</p>
       <ul>
@@ -203,11 +203,12 @@
         <li>« CMA » suivi d'un code : le libellé officiel de ce code porte lui-même le seuil ou le stade. Le niveau est celui de ce code dans la liste des CMA.</li>
         <li>« choix v0 » : aucun code ne porte le critère. Le niveau est fixé par ce démonstrateur.</li>
       </ul>
-      <p>Deux valeurs sont calculées quand elles ne sont pas écrites dans le compte rendu. Une valeur écrite prime sur le calcul.</p>
+      <p>Deux valeurs sont calculées quand leur mesure manque dans les faits. Une mesure présente prime sur le calcul.</p>
       <ul>
         <li>L'indice de masse corporelle : le poids en kilogrammes divisé par le carré de la taille en mètres.</li>
         <li>La perte de poids en pourcentage : l'écart entre le poids habituel et le poids actuel, rapporté au poids habituel.</li>
       </ul>
+      <p>Un critère est évalué sur la valeur telle qu'elle est écrite ou calculée. Le groupeur rend les valeurs lues arrondies à une décimale. Le rapport de créatinine de la partie 5.3 est rendu arrondi à deux décimales. Près d'un seuil, la valeur rendue peut donc sembler contredire le résultat. Par exemple, une calcémie de 3,04 mmol/L remplit le critère de l'hypercalcémie, et elle est rendue « 3 mmol/L ».</p>
 
       <h3>5.3 Critères composites</h3>
       <p><strong>Insuffisance rénale aiguë.</strong> Critère de créatinine de KDIGO 2012.</p>
@@ -221,14 +222,14 @@
       <p><strong>Dénutrition.</strong> Critères phénotypiques chiffrés de la HAS : recommandation de 2019 de 18 à 69 ans, de 2021 à partir de 70 ans.</p>
       <div class="defilant">
         <table>
-          <caption>Seuils de la dénutrition. Un seul critère rempli suffit.</caption>
+          <caption>Seuils de la dénutrition. Dans chaque groupe, un seul critère rempli suffit.</caption>
           <thead>
-            <tr><th scope="col">Stade</th><th scope="col">Critère</th><th scope="col">18 à 69 ans</th><th scope="col">70 ans et plus</th></tr>
+            <tr><th scope="col">Groupe</th><th scope="col">Critère</th><th scope="col">18 à 69 ans</th><th scope="col">70 ans et plus</th></tr>
           </thead>
           <tbody>
-            <tr><td rowspan="2">Dénutrition</td><td>IMC</td><td>inférieur à 18,5</td><td>inférieur à 22</td></tr>
+            <tr><td rowspan="2">Critères de dénutrition</td><td>IMC</td><td>inférieur à 18,5</td><td>inférieur à 22</td></tr>
             <tr><td>Perte de poids</td><td colspan="2">au moins 5 % en un mois au plus ; au moins 10 % sur une durée plus longue ou non précisée</td></tr>
-            <tr><td rowspan="3">Sévère</td><td>IMC</td><td>17 ou moins</td><td>inférieur à 20</td></tr>
+            <tr><td rowspan="3">Critères de sévérité</td><td>IMC</td><td>17 ou moins</td><td>inférieur à 20</td></tr>
             <tr><td>Perte de poids</td><td colspan="2">au moins 10 % en un mois au plus ; au moins 15 % sur une durée plus longue ou non précisée</td></tr>
             <tr><td>Albuminémie</td><td>30 g/L ou moins</td><td>inférieure à 30 g/L</td></tr>
           </tbody>
@@ -248,14 +249,15 @@
       <ol>
         <li>Le code du problème est cherché tel qu'il est écrit, point et casse ignorés. S'il est absent de la liste, le problème ne pèse rien. Un code moins précis que celui de la liste, par exemple sans son extension, est absent.</li>
         <li>Si le code du problème principal figure dans la liste d'exclusion de cette CMA, le problème ne pèse rien.</li>
-        <li>Si plusieurs problèmes restants ont la même catégorie CIM-10, un seul donne un facteur : celui du niveau le plus élevé, ou le premier de la liste à niveau égal.</li>
+        <li>Si plusieurs problèmes restants ont la même catégorie CIM-10, un seul donne un facteur : celui du niveau le plus élevé ou, à niveau égal, le premier dans la liste des problèmes.</li>
         <li>Le problème retenu donne un facteur au niveau de son code. Ici, la mention suffit.</li>
       </ol>
       <p>Une liste d'exclusion est faite d'éléments, lus ainsi.</p>
       <ul>
         <li><code>A00</code> couvre A00 et tous les codes qui commencent par A00.</li>
         <li><code>R05-R07</code> couvre tous les codes de R05 à R07, y compris ceux qui commencent par R07.</li>
-        <li><code>M62.89*</code> couvre les codes qui commencent par M62.89, sauf M62.890.</li>
+        <li><code>O72.0*</code> couvre O72.0 et les codes qui commencent par O72.0, sauf O72.00.</li>
+        <li><code>M0-M62.89*</code> : une plage peut finir par une étoile, lue de la même façon. Cet élément couvre les codes de M0 à M62.89 et ceux qui commencent par M62.89, sauf M62.890.</li>
       </ul>
       <p>La liste officielle prévoit aussi des exclusions par la racine de GHM. Elles ne sont pas appliquées.</p>
 
@@ -265,11 +267,11 @@
           <caption>Poids d'un facteur selon son niveau</caption>
         </table>
       </div>
-      <p data-valeur="source_niveaux"></p>
+      <p>Ces poids viennent des tarifs officiels des GHS, secteur public. La partie 8.4 dit comment ils sont calculés.</p>
       <ol>
-        <li>Les facteurs des deux voies sont réunis et triés par poids décroissant. À poids égal, ils sont rangés par ordre alphabétique de leur identifiant.</li>
+        <li>Les facteurs des deux voies sont réunis et triés par poids décroissant. À poids égal, ils sont rangés par ordre alphabétique de leur identifiant : le nom de la famille, écrit sous son libellé dans le tableau 5.2, ou <code>cma:</code> suivi de la catégorie CIM-10 pour la règle par défaut. Cet ordre ne change pas le score.</li>
         <li>Le premier facteur compte pour son poids entier. Le poids de chaque facteur suivant est multiplié par <span data-valeur="amortissement"></span> une fois par rang : une fois pour le deuxième, deux fois pour le troisième, et ainsi de suite.</li>
-        <li>Le score est la somme de ces contributions, arrondie à deux décimales. Sans facteur, il vaut 0.</li>
+        <li>Le score est la somme de ces contributions, arrondie à deux décimales. Sans facteur, il vaut 0. Le groupeur rend chaque contribution arrondie à deux décimales, mais il calcule le score avant cet arrondi. La somme des contributions rendues peut donc s'écarter du score de quelques centièmes.</li>
       </ol>
     </section>
 
@@ -283,7 +285,7 @@
           </thead>
           <tbody>
             <tr><td><code>version</code></td><td>La version des tables.</td></tr>
-            <tr><td><code>principal</code></td><td>Le problème principal : identifiant, libellé, code CIM-10, type.</td></tr>
+            <tr><td><code>principal</code></td><td>Le problème principal : identifiant, libellé, code CIM-10, type de problème.</td></tr>
             <tr><td><code>couts</code></td><td>Le poids des actes classants de chaque problème, tel que l'étape 2 l'a calculé.</td></tr>
             <tr><td><code>domaine</code>, <code>type</code>, <code>racine</code></td><td>Un code et un libellé pour chacun.</td></tr>
             <tr><td><code>severite.score</code></td><td>Le score.</td></tr>
@@ -301,7 +303,7 @@
             <tr><th scope="col">Devenir</th><th scope="col">Voie</th><th scope="col">Sens</th></tr>
           </thead>
           <tbody>
-            <tr><td>objectivé</td><td>Famille à critère</td><td>Le critère de sa famille est rempli : la famille donne un facteur.</td></tr>
+            <tr><td>objectivé</td><td>Famille à critère</td><td>Le critère de sa famille est rempli. La famille donne un facteur, sauf si le problème principal est de la même famille : le facteur va alors dans <code>severite.exclus</code>.</td></tr>
             <tr><td>non objectivé</td><td>Famille à critère</td><td>Le critère de sa famille n'est pas rempli : le problème ne pèse rien.</td></tr>
             <tr><td>retenu par défaut</td><td>Règle par défaut</td><td>Son code est dans la liste des CMA : il donne un facteur.</td></tr>
             <tr><td>exclu par le problème principal</td><td>Règle par défaut</td><td>Le problème principal figure dans la liste d'exclusion de cette CMA.</td></tr>
@@ -316,7 +318,7 @@
     <section class="etape" id="exemple" aria-labelledby="titre-exemple">
       <h2 id="titre-exemple"><span class="numero">7</span>Exemple déroulé</h2>
       <p>L'exemple intégré du démonstrateur : <span data-valeur="exemple_titre"></span>. <span data-valeur="exemple_origine"></span></p>
-      <p>Tout ce qui suit est calculé par le groupeur à l'ouverture de cette page, à partir des faits de l'exemple.</p>
+      <p>Le compte rendu et les faits de la partie 7.1 sont lus dans le fichier de l'exemple. Les parties 7.2 à 7.4 sont calculées par le groupeur à l'ouverture de cette page, à partir de ces faits.</p>
 
       <details>
         <summary>Lire le compte rendu</summary>
@@ -509,7 +511,7 @@
           <tbody>
             <tr><td>v0.4</td><td>9 décembre 2026</td><td>Problème principal : le motif d'admission, sauf si un autre problème porte des actes classants plus lourds. Avant, le problème dont toutes les ressources pesaient le plus.</td></tr>
             <tr><td>v0.3</td><td>8 décembre 2026</td><td>Règle par défaut : la liste officielle des CMA et ses exclusions par le diagnostic principal.</td></tr>
-            <tr><td>v0.2</td><td>8 décembre 2026</td><td>Critères déclarés dans les tables. Six familles ajoutées : natrémie, kaliémie et calcémie, hautes et basses. Niveaux de 2 à 4 repris de la liste des CMA. Poids des niveaux tirés des tarifs des GHS.</td></tr>
+            <tr><td>v0.2</td><td>8 décembre 2026</td><td>Critères déclarés dans les tables. Cinq familles ajoutées : hypernatrémie, hyperkaliémie, hypokaliémie, hypercalcémie et hypocalcémie. Seuils changés : hyponatrémie sous 120 mmol/L au lieu de 125 ; escarre dès le stade I au lieu du stade III ; obésité en deux stades, IMC de 40 et de 50 ; âge à partir de 80 ans, sans le palier de 70 ans. Chaque stade reçoit un niveau de 2 à 4 : celui de la liste des CMA quand un code porte le critère, sinon un niveau fixé par ce démonstrateur. Poids des niveaux tirés des tarifs des GHS.</td></tr>
             <tr><td>v0-fictif</td><td>8 décembre 2026</td><td>Première version : les six étapes, avec des poids fictifs.</td></tr>
           </tbody>
         </table>
@@ -518,7 +520,7 @@
   </main>
 
   <footer class="pied">
-    <p><a href="index.html">Retour au démonstrateur</a></p>
+    <p><a href="index.html">Ouvrir le démonstrateur</a></p>
     <p>Tables <span data-valeur="version"></span>, liste des CMA du <span data-valeur="millesime"></span>. <span data-valeur="avertissement"></span></p>
   </footer>
 </body>

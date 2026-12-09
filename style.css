@@ -558,6 +558,14 @@ thead th {
   font-weight: 650;
 }
 
+/* À l'impression, les cases teintées gardent leur fond : sans lui, le texte blanc disparaît */
+@media print {
+  .matrice td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 /* Figures : un dessin SVG, sa légende au-dessus, sa bulle au survol */
 
 .figure {
@@ -689,4 +697,28 @@ figcaption {
   font-size: 0.875rem;
   white-space: pre-line;
   pointer-events: none;
+}
+
+/* Écran étroit : texte des tableaux plus petit et mots coupés, pour que les colonnes tiennent dans la largeur */
+
+@media (max-width: 30rem) {
+  .notice table {
+    font-size: 0.8125rem;
+    hyphens: auto;
+  }
+
+  .notice th,
+  .notice td {
+    padding-right: 0.4rem;
+  }
+
+  .notice td .detail {
+    font-size: inherit;
+  }
+}
+
+/* Un en-tête de ligne garde l'allure d'une case */
+
+tbody th {
+  font-weight: inherit;
 }

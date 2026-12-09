@@ -7,9 +7,13 @@ export const dec = (nombre, chiffres) => nombre.toFixed(chiffres).replace(".", "
 export const milliers = (nombre) => nombre.toLocaleString("fr-FR");
 export const somme = (nombres) => nombres.reduce((total, n) => total + n, 0);
 export const lire = async (chemin) => {
-  const reponse = await fetch(chemin);
-  if (!reponse.ok) throw new Error(`${chemin} : ${reponse.status}`);
-  return reponse.json();
+  try {
+    const reponse = await fetch(chemin);
+    if (!reponse.ok) throw new Error();
+    return await reponse.json();
+  } catch {
+    throw new Error(`Le fichier ${chemin} n'a pas pu être lu.`);
+  }
 };
 
 export function el(balise, texte = "", classe = "") {
@@ -34,9 +38,12 @@ export function tableau(id, entetes, lignes) {
   const tbody = el("tbody");
   for (const ligne of lignes) {
     const rangee = el("tr");
-    for (const cellule of ligne) {
+    for (const [rang, cellule] of ligne.entries()) {
       const { texte, details = [], lignes: hauteur = 1, classe = "" } = typeof cellule === "object" ? cellule : { texte: cellule };
-      const td = el("td", String(texte), classe);
+      // La première cellule nomme la ligne, sauf sur une ligne dont la première colonne est couverte par la ligne du dessus.
+      const entete = rang === 0 && ligne.length === entetes.length;
+      const td = el(entete ? "th" : "td", String(texte), classe);
+      if (entete) td.scope = "row";
       td.rowSpan = hauteur;
       for (const detail of details) td.append(el("span", detail, "detail"));
       rangee.append(td);

@@ -28,7 +28,7 @@ function bulle(figure) {
   boite.hidden = true;
   figure.append(boite);
   return (cible, texte) => {
-    cible.addEventListener("pointermove", (evenement) => {
+    const montrer = (evenement) => {
       boite.textContent = texte;
       boite.hidden = false;
       const cadre = figure.getBoundingClientRect();
@@ -36,9 +36,12 @@ function bulle(figure) {
       const x = Math.min(Math.max(evenement.clientX - cadre.left, demi), cadre.width - demi);
       boite.style.left = `${x}px`;
       boite.style.top = `${evenement.clientY - cadre.top}px`;
-    });
-    cible.addEventListener("pointerleave", () => {
-      boite.hidden = true;
+    };
+    cible.addEventListener("pointermove", montrer);
+    cible.addEventListener("pointerdown", montrer);
+    // Au toucher, pointerleave suit aussitôt le contact : la bulle reste jusqu'au toucher suivant.
+    cible.addEventListener("pointerleave", (evenement) => {
+      if (evenement.pointerType === "mouse") boite.hidden = true;
     });
   };
 }
