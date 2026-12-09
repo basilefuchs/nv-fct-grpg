@@ -52,6 +52,7 @@ La liste des CMA, ses exclusions et les tarifs sont repris du dépôt [CHU-Brest
 | `scripts/poids_par_niveau.mjs` | Le calcul du poids des niveaux depuis les tarifs officiels. |
 | `referentiels/rapports_tarifs.json` | Les rapports de tarifs de chaque racine officielle à quatre niveaux, écrits par ce script. |
 | `src/extraction.js` | L'appel à Mistral, son schéma et sa consigne construits depuis les tables, le contrôle des preuves. |
+| `src/suivi.js` | Le suivi du relevé : étapes, barre d'avancement, temps, jetons et texte reçu, mis à jour par les événements de l'appel. |
 | `src/parhaf.js` | Le tirage d'un compte rendu dans PARHAF. |
 | `src/app.js`, `index.html`, `style.css` | La page. |
 | `notice.html`, `src/notice.js` | La notice technique. Le script remplit ses tableaux depuis les tables et déroule l'exemple. |
@@ -61,6 +62,7 @@ La liste des CMA, ses exclusions et les tarifs sont repris du dépôt [CHU-Brest
 
 ## Clé et données
 
+- L'appel à Mistral se fait en flux (SSE), directement depuis la page : le suivi affiche chaque étape réelle et le texte au fil de sa réception. L'avancement est une estimation, tirée des parties du JSON déjà reçues. Le relevé peut être annulé, et il est abandonné après 3 minutes.
 - La clé Mistral reste en mémoire dans la page et disparaît à sa fermeture. Elle n'est écrite nulle part.
 - La politique de sécurité de la page n'autorise que trois destinations : la page elle-même, `api.mistral.ai` et `datasets-server.huggingface.co`. La page ne charge aucun script tiers.
 - Les comptes rendus PARHAF ne sont pas copiés ici : ils sont lus à la demande. Corpus du projet PARTAGES, coordonné par le Health Data Hub, sous licences CC BY 4.0 et Etalab 2.0.

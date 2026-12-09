@@ -93,33 +93,106 @@ function messageSejour(crh, actes) {
   return `ACTES (source structurée)\n${lignes.join("\n") || "aucun"}\n\nCOMPTE RENDU\n${crh}`;
 }
 
-// Appelle Mistral et renvoie les faits tels que le modèle les a relevés.
-export async function extraireFaits({ crh, actes, cle, modele, tables }) {
+// Les cinq parties de la réponse, dans l'ordre du schéma : le mode strict les écrit dans cet ordre.
+const PARTIES = ["patient", "problemes", "ressources", "mesures", "liens_actes"];
+
+// Part de la réponse déjà reçue, entre 0 et 1, d'après les parties du JSON ouvertes jusqu'ici.
+// Une partie compte quand la suivante a commencé : la dernière ouverte est encore en cours.
+export function avancementJson(texte) {
+  const ouvertes = PARTIES.filter((partie) => texte.includes(`"${partie}"`)).length;
+  return Math.max(0, ouvertes - 1) / PARTIES.length;
+}
+
+// Découpe le flux SSE reçu jusqu'ici en données d'événements. La fin du tampon,
+// peut-être incomplète, est rendue dans "reste" pour être complétée au morceau suivant.
+export function decouperSse(tampon) {
+  const blocs = tampon.replace(/\r\n/g, "\n").split("\n\n");
+  const reste = blocs.pop();
+  const donnees = blocs
+    .map((bloc) =>
+      bloc
+        .split("\n")
+        .filter((ligne) => ligne.startsWith("data:"))
+        .map((ligne) => ligne.slice(5).trimStart())
+        .join("\n"),
+    )
+    .filter(Boolean);
+  return { donnees, reste };
+}
+
+// Selon le modèle, le contenu est une chaîne ou une liste de morceaux dont certains sont du texte.
+const texteDe = (contenu) =>
+  typeof contenu === "string" ? contenu : (contenu ?? []).filter((c) => c.type === "text").map((c) => c.text).join("");
+
+// Appelle Mistral en flux et renvoie les faits tels que le modèle les a relevés.
+// suivre(evenement) reçoit les étapes réelles de l'appel :
+//   { etape: "contexte" | "connexion" | "generation" | "validation" }
+//   { etape: "flux", texte, morceaux } à chaque morceau de texte reçu
+//   { usage } quand l'API donne le compte des jetons
+// signal interrompt l'appel : annulation ou délai dépassé.
+export async function extraireFaits({ crh, actes, cle, modele, tables, signal, suivre = () => {} }) {
+  suivre({ etape: "contexte" });
+  const corps = JSON.stringify({
+    model: modele,
+    temperature: 0,
+    stream: true,
+    messages: [
+      { role: "system", content: consigne(tables) },
+      { role: "user", content: messageSejour(crh, actes) },
+    ],
+    response_format: {
+      type: "json_schema",
+      json_schema: { name: "faits", strict: true, schema: schemaFaits(tables) },
+    },
+  });
+
+  suivre({ etape: "connexion" });
   const reponse = await fetch(URL_MISTRAL, {
     method: "POST",
     // Ces deux en-têtes seulement : en appel direct depuis un navigateur, l'API refuse tout autre en-tête.
     headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: modele,
-      temperature: 0,
-      messages: [
-        { role: "system", content: consigne(tables) },
-        { role: "user", content: messageSejour(crh, actes) },
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "faits", strict: true, schema: schemaFaits(tables) },
-      },
-    }),
+    body: corps,
+    signal,
   });
   if (!reponse.ok) {
-    const corps = (await reponse.text()).slice(0, 300);
-    throw new Error(`Mistral a répondu ${reponse.status}. ${corps}`);
+    const erreur = (await reponse.text()).slice(0, 300);
+    throw new Error(`Mistral a répondu ${reponse.status}. ${erreur}`);
   }
-  const contenu = (await reponse.json()).choices[0].message.content;
-  // Selon le modèle, le contenu est une chaîne ou une liste de morceaux dont certains sont du texte.
-  const json = typeof contenu === "string" ? contenu : contenu.filter((c) => c.type === "text").map((c) => c.text).join("");
-  return JSON.parse(json);
+
+  suivre({ etape: "generation" });
+  const lecteur = reponse.body.pipeThrough(new TextDecoderStream()).getReader();
+  let tampon = "";
+  let texte = "";
+  let morceaux = 0;
+  let fin = null;
+  for (;;) {
+    const { value, done } = await lecteur.read();
+    if (done) break;
+    const { donnees, reste } = decouperSse(tampon + value);
+    tampon = reste;
+    for (const donnee of donnees) {
+      if (donnee === "[DONE]") continue;
+      const evenement = JSON.parse(donnee);
+      if (evenement.usage) suivre({ usage: evenement.usage });
+      const choix = evenement.choices?.[0];
+      if (!choix) continue;
+      fin = choix.finish_reason ?? fin;
+      const morceau = texteDe(choix.delta?.content);
+      if (!morceau) continue;
+      texte += morceau;
+      morceaux += 1;
+      suivre({ etape: "flux", texte, morceaux });
+    }
+  }
+
+  suivre({ etape: "validation" });
+  if (fin === "length") throw new Error("Réponse tronquée : le modèle a atteint sa limite de longueur.");
+  if (!texte) throw new Error("Réponse vide.");
+  try {
+    return JSON.parse(texte);
+  } catch (erreur) {
+    throw new Error(`La réponse n'est pas un JSON lisible. ${erreur.message}`);
+  }
 }
 
 // Réunit les faits du modèle et les actes du formulaire en un séjour, l'entrée du groupeur.

@@ -65,8 +65,25 @@
 
       <div class="boutons">
         <button id="relever" type="button" class="principal">Relever les faits avec Mistral</button>
+        <button id="annuler" type="button" hidden>Annuler</button>
       </div>
       <p id="etat-releve" class="etat" role="status"></p>
+
+      <div id="suivi" class="suivi" hidden>
+        <div class="barre" role="progressbar" aria-label="Avancement estimé du relevé" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="barre-remplie"></div>
+        </div>
+        <p class="suivi-chiffres">
+          <span class="suivi-pourcent"></span>
+          <span class="suivi-temps"></span>
+          <span class="suivi-jetons"></span>
+        </p>
+        <ol class="suivi-etapes"></ol>
+        <details open>
+          <summary>Réponse reçue, au fil de l'eau</summary>
+          <pre class="suivi-texte code"></pre>
+        </details>
+      </div>
     </section>
 
     <section class="etape" aria-labelledby="titre-faits">
