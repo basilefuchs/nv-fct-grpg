@@ -66,7 +66,7 @@ PROBLEMES
 - id : p1, p2, p3, dans l'ordre du texte.
 - cim10 : le code CIM-10 le plus précis que le texte permet, au format A00.0. Code la maladie elle-même plutôt qu'un code Z quand elle est connue.
 - type : "diagnostic" si le séjour a servi à établir le diagnostic, "traitement" si l'affection a été traitée, "surveillance" si elle a seulement été suivie.
-- motif_admission : true pour un problème et un seul, celui qui a motivé l'entrée.
+- motif_admission : true pour un problème et un seul, celui qui a motivé l'entrée. Quand le séjour a trouvé la cause du symptôme d'entrée, c'est la cause qui porte le motif, pas le symptôme.
 - confiance : entre 0 et 1.
 
 RESSOURCES

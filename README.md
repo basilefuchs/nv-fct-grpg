@@ -25,7 +25,7 @@ Les actes ne viennent jamais du texte. Ils sont saisis à part, comme le ferait 
 ## Les six étapes du groupeur
 
 1. **Contrôle.** Forme des codes, catégories et unités connues, un motif d'admission et un seul. Sinon, refus motivé.
-2. **Problème principal.** Il est calculé : c'est le problème dont les ressources rattachées pèsent le plus. À égalité, le motif d'admission.
+2. **Problème principal.** C'est le motif d'admission, sauf si un autre problème porte des actes classants plus lourds.
 3. **Domaine.** Le chapitre CIM-10 du problème principal.
 4. **Type.** Chirurgical, interventionnel ou médical, selon les actes classants rattachés au problème principal.
 5. **Racine.** Domaine + type + catégorie CIM-10, par exemple `19C-S72`.
@@ -124,7 +124,8 @@ Les catégories de ressources, les noms de mesures et leurs unités sont ceux de
 
 ## Limites de la v0
 
-- **Score non calibré.** Les poids des niveaux viennent de tarifs faits pour un seul niveau par séjour ; les additionner, même amortis, n'a pas été calibré sur des coûts. Les poids des ressources restent fictifs. La page montre une mécanique, pas la valeur d'une classification.
+- **Score non calibré.** Les poids des niveaux viennent de tarifs faits pour un seul niveau par séjour ; les additionner, même amortis, n'a pas été calibré sur des coûts. Les poids des actes classants restent fictifs. La page montre une mécanique, pas la valeur d'une classification.
+- **Ressources sans effet.** Les ressources lues dans le texte (réanimation, transfusions…) et les actes non classants sont relevés et contrôlés, mais ne changent ni la racine ni le score.
 - **Quatorze familles à critère.** La liste des CMA compte 4 808 codes dans 739 catégories. Hors des quatorze familles du tableau, la règle par défaut ne demande aucune preuve chiffrée.
 - **Code exact.** La règle par défaut cherche le code tel qu'il est relevé. Un code moins précis que celui de la liste, par exemple sans son extension française, ne compte pas.
 - **Exclusions par la racine.** 1 000 CMA ont aussi une liste d'exclusion par la racine de GHM. Elle n'est pas appliquée : le groupeur ne calcule pas la racine officielle.

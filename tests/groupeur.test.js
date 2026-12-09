@@ -51,28 +51,101 @@ test("même entrée, même sortie, et le séjour n'est pas modifié", () => {
   assert.equal(JSON.stringify(hanche), avant);
 });
 
-test("le problème principal est celui qui mobilise le plus de ressources, pas le motif d'admission", () => {
+test("sans acte classant, le problème principal est le motif d'admission, quelles que soient les autres ressources", () => {
   const r = grouper(
     sejour({
       problemes: [
-        { id: "p1", libelle: "Malaise", cim10: "R55", type: "diagnostic", motif_admission: true },
-        { id: "p2", libelle: "Choc septique", cim10: "A41.9", type: "traitement", motif_admission: false },
+        { id: "p1", libelle: "Choc septique", cim10: "A41.9", type: "traitement", motif_admission: false },
+        { id: "p2", libelle: "Malaise", cim10: "R55", type: "diagnostic", motif_admission: true },
       ],
-      ressources: [{ categorie: "jour_reanimation", quantite: 3, probleme: "p2" }],
+      ressources: [
+        { categorie: "jour_reanimation", quantite: 3, probleme: "p1" },
+        { categorie: "acte_autre", quantite: 1, probleme: "p1" },
+      ],
     }),
     tables,
   );
   assert.equal(r.principal.id, "p2");
-  assert.equal(r.domaine.code, "01");
-  assert.equal(r.type.code, "M");
+  assert.equal(r.racine.code, "18M-R55");
 });
 
-test("à égalité de coût, le motif d'admission l'emporte", () => {
+test("un acte classant rattaché à un autre problème l'emporte sur un motif d'admission sans acte classant", () => {
   const r = grouper(
     sejour({
       problemes: [
-        { id: "p1", libelle: "Diabète", cim10: "E11.9", type: "surveillance", motif_admission: false },
-        { id: "p2", libelle: "Pneumonie", cim10: "J18.9", type: "traitement", motif_admission: true },
+        { id: "p1", libelle: "Choc septique", cim10: "A41.9", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
+      ],
+      ressources: [
+        { categorie: "jour_reanimation", quantite: 5, probleme: "p1" },
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p2" },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.principal.id, "p2");
+  assert.equal(r.racine.code, "11C-K80");
+  assert.deepEqual(r.couts.map((c) => c.cout), [0, 20]);
+  assert.equal(r.trace[1].regle, "actes classants plus lourds que ceux du motif d'admission");
+});
+
+test("un acte opératoire sur un autre problème pèse plus qu'un acte interventionnel sur le motif d'admission", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Infarctus", cim10: "I21.9", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
+      ],
+      ressources: [
+        { categorie: "acte_interventionnel", quantite: 1, probleme: "p1" },
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p2" },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.principal.id, "p2");
+});
+
+test("les poids des actes classants d'un même problème s'additionnent", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Fracture du col", cim10: "S72.0", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
+      ],
+      ressources: [
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p1" },
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p2" },
+        { categorie: "acte_interventionnel", quantite: 1, probleme: "p2" },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.principal.id, "p2");
+});
+
+test("entre deux autres problèmes, les actes classants les plus lourds l'emportent ; à égalité, le premier listé", () => {
+  const problemes = [
+    { id: "p1", libelle: "Choc septique", cim10: "A41.9", type: "traitement", motif_admission: true },
+    { id: "p2", libelle: "Infarctus", cim10: "I21.9", type: "traitement", motif_admission: false },
+    { id: "p3", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
+  ];
+  const acte = (categorie, probleme) => ({ categorie, quantite: 1, probleme });
+  const principal = (ressources) => grouper(sejour({ problemes, ressources }), tables).principal.id;
+  assert.equal(principal([acte("acte_interventionnel", "p2"), acte("acte_operatoire", "p3")]), "p3");
+  assert.equal(principal([acte("acte_operatoire", "p2"), acte("acte_operatoire", "p3")]), "p2");
+});
+
+test("à égalité d'actes classants, le motif d'admission l'emporte", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
+        { id: "p2", libelle: "Fracture du col", cim10: "S72.0", type: "traitement", motif_admission: true },
+      ],
+      ressources: [
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p1" },
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p2" },
       ],
     }),
     tables,
@@ -91,22 +164,22 @@ test("un acte classant non opératoire donne le type interventionnel", () => {
   assert.equal(r.racine.code, "09K-I21");
 });
 
-test("un acte rattaché à un autre problème ne change pas le type du principal", () => {
+test("le type vient des seuls actes rattachés au problème principal", () => {
   const r = grouper(
     sejour({
       problemes: [
-        { id: "p1", libelle: "Choc septique", cim10: "A41.9", type: "traitement", motif_admission: true },
+        { id: "p1", libelle: "Infarctus", cim10: "I21.9", type: "traitement", motif_admission: true },
         { id: "p2", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
       ],
       ressources: [
-        { categorie: "jour_reanimation", quantite: 5, probleme: "p1" },
+        { categorie: "acte_interventionnel", quantite: 3, probleme: "p1" },
         { categorie: "acte_operatoire", quantite: 1, probleme: "p2" },
       ],
     }),
     tables,
   );
   assert.equal(r.principal.id, "p1");
-  assert.equal(r.type.code, "M");
+  assert.equal(r.type.code, "K");
 });
 
 test("exclusion : le facteur de la famille du problème principal ne s'ajoute pas", () => {
