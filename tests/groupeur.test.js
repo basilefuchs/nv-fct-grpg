@@ -55,21 +55,21 @@ test("sans acte classant, le problème principal est le motif d'admission, quell
   const r = grouper(
     sejour({
       problemes: [
-        { id: "p1", libelle: "Malaise", cim10: "R55", type: "diagnostic", motif_admission: true },
-        { id: "p2", libelle: "Choc septique", cim10: "A41.9", type: "traitement", motif_admission: false },
+        { id: "p1", libelle: "Choc septique", cim10: "A41.9", type: "traitement", motif_admission: false },
+        { id: "p2", libelle: "Malaise", cim10: "R55", type: "diagnostic", motif_admission: true },
       ],
       ressources: [
-        { categorie: "jour_reanimation", quantite: 3, probleme: "p2" },
-        { categorie: "acte_autre", quantite: 1, probleme: "p2" },
+        { categorie: "jour_reanimation", quantite: 3, probleme: "p1" },
+        { categorie: "acte_autre", quantite: 1, probleme: "p1" },
       ],
     }),
     tables,
   );
-  assert.equal(r.principal.id, "p1");
+  assert.equal(r.principal.id, "p2");
   assert.equal(r.racine.code, "18M-R55");
 });
 
-test("un acte classant rattaché à un autre problème que le motif d'admission en fait le problème principal", () => {
+test("un acte classant rattaché à un autre problème l'emporte sur un motif d'admission sans acte classant", () => {
   const r = grouper(
     sejour({
       problemes: [
@@ -85,6 +85,55 @@ test("un acte classant rattaché à un autre problème que le motif d'admission 
   );
   assert.equal(r.principal.id, "p2");
   assert.equal(r.racine.code, "11C-K80");
+  assert.deepEqual(r.couts.map((c) => c.cout), [0, 20]);
+  assert.equal(r.trace[1].regle, "actes classants plus lourds que ceux du motif d'admission");
+});
+
+test("un acte opératoire sur un autre problème pèse plus qu'un acte interventionnel sur le motif d'admission", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Infarctus", cim10: "I21.9", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
+      ],
+      ressources: [
+        { categorie: "acte_interventionnel", quantite: 1, probleme: "p1" },
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p2" },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.principal.id, "p2");
+});
+
+test("les poids des actes classants d'un même problème s'additionnent", () => {
+  const r = grouper(
+    sejour({
+      problemes: [
+        { id: "p1", libelle: "Fracture du col", cim10: "S72.0", type: "traitement", motif_admission: true },
+        { id: "p2", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
+      ],
+      ressources: [
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p1" },
+        { categorie: "acte_operatoire", quantite: 1, probleme: "p2" },
+        { categorie: "acte_interventionnel", quantite: 1, probleme: "p2" },
+      ],
+    }),
+    tables,
+  );
+  assert.equal(r.principal.id, "p2");
+});
+
+test("entre deux autres problèmes, les actes classants les plus lourds l'emportent ; à égalité, le premier listé", () => {
+  const problemes = [
+    { id: "p1", libelle: "Choc septique", cim10: "A41.9", type: "traitement", motif_admission: true },
+    { id: "p2", libelle: "Infarctus", cim10: "I21.9", type: "traitement", motif_admission: false },
+    { id: "p3", libelle: "Lithiase", cim10: "K80.2", type: "traitement", motif_admission: false },
+  ];
+  const acte = (categorie, probleme) => ({ categorie, quantite: 1, probleme });
+  const principal = (ressources) => grouper(sejour({ problemes, ressources }), tables).principal.id;
+  assert.equal(principal([acte("acte_interventionnel", "p2"), acte("acte_operatoire", "p3")]), "p3");
+  assert.equal(principal([acte("acte_operatoire", "p2"), acte("acte_operatoire", "p3")]), "p2");
 });
 
 test("à égalité d'actes classants, le motif d'admission l'emporte", () => {
