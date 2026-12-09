@@ -243,6 +243,15 @@ button:disabled {
   padding-bottom: 0.2rem;
 }
 
+.recherche-ccam {
+  border-bottom: 1px dashed var(--filet);
+  margin-bottom: 0.8rem;
+}
+
+#ccam-resultats {
+  width: 100%;
+}
+
 .acte-retirer {
   justify-self: start;
   margin: 0.8rem 0;

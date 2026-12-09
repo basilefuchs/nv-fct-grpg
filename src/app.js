@@ -11,6 +11,7 @@ import {
   problemesPeuSurs,
 } from "./extraction.js";
 import { tirerCrhParhaf } from "./parhaf.js";
+import { chercherActes, indexerCcam } from "./ccam.js";
 
 const $ = (id) => document.getElementById(id);
 const fr = (nombre) => String(nombre).replace(".", ",");
@@ -54,6 +55,48 @@ function lireActes() {
     libelle: ligne.querySelector(".acte-libelle").value.trim(),
     nature: ligne.querySelector(".acte-nature").value,
   }));
+}
+
+// ---------- Actes : recherche dans la CCAM ----------
+
+// La liste des actes est lue au premier usage de la recherche, pas à l'ouverture de la page.
+let indexCcam = null;
+async function chargerCcam() {
+  indexCcam ??= fetch("referentiels/ccam.json")
+    .then((reponse) => reponse.json())
+    .then(indexerCcam);
+  return indexCcam;
+}
+
+async function rechercherCcam() {
+  const recherche = $("ccam-recherche").value;
+  let index;
+  try {
+    index = await chargerCcam();
+  } catch (erreur) {
+    indexCcam = null;
+    return dire("etat-ccam", `Liste des actes illisible. ${erreur.message}`, "erreur");
+  }
+  if (recherche !== $("ccam-recherche").value) return; // une frappe plus récente a pris le relais
+  const resultats = chercherActes(index, recherche);
+  $("ccam-resultats").replaceChildren(
+    ...resultats.map(({ code, libelle }) => {
+      const option = el("option", `${code} ${libelle}`);
+      option.value = code;
+      option.dataset.libelle = libelle;
+      return option;
+    }),
+  );
+  if (resultats.length) $("ccam-resultats").selectedIndex = 0;
+  const plafond = resultats.length === 50 ? " Les 50 premiers : précisez la recherche." : "";
+  dire("etat-ccam", recherche.trim() ? `${resultats.length} acte(s).${plafond}` : "");
+}
+
+function ajouterActeChoisi() {
+  const option = $("ccam-resultats").selectedOptions[0];
+  if (!option) return dire("etat-ccam", "Choisissez un acte dans la liste.", "erreur");
+  ajouterActe({ ccam: option.value, libelle: option.dataset.libelle });
+  dire("etat-ccam", `${option.value} ajouté. Choisissez sa nature.`);
 }
 
 // ---------- Étape 2 : charger un séjour ----------
@@ -293,6 +336,9 @@ function blocTrace(trace) {
 // ---------- Branchements ----------
 
 $("ajouter-acte").addEventListener("click", () => ajouterActe());
+$("ccam-recherche").addEventListener("input", rechercherCcam);
+$("ccam-ajouter").addEventListener("click", ajouterActeChoisi);
+$("ccam-resultats").addEventListener("dblclick", ajouterActeChoisi);
 $("charger-exemple").addEventListener("click", chargerExemple);
 $("tirer-parhaf").addEventListener("click", chargerParhaf);
 $("relever").addEventListener("click", relever);

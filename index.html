@@ -50,8 +50,18 @@
 
       <h3>Actes, saisis à part</h3>
       <p class="aide">Le modèle ne relève aucun acte. Ils viennent d'ici, comme d'une source structurée.</p>
+      <div class="recherche-ccam">
+        <label>Rechercher un acte CCAM, par code ou par mots du libellé
+          <input id="ccam-recherche" type="search" autocomplete="off" spellcheck="false" placeholder="Ex. : prothèse totale hanche, NEKA">
+        </label>
+        <label>Résultats
+          <select id="ccam-resultats" size="6"></select>
+        </label>
+        <button id="ccam-ajouter" type="button">Ajouter l'acte choisi</button>
+        <p id="etat-ccam" class="etat" role="status"></p>
+      </div>
       <div id="actes"></div>
-      <button id="ajouter-acte" type="button">Ajouter un acte</button>
+      <button id="ajouter-acte" type="button">Ajouter un acte vide</button>
 
       <div class="boutons">
         <button id="relever" type="button" class="principal">Relever les faits avec Mistral</button>
