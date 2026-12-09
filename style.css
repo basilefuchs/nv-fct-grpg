@@ -12,6 +12,16 @@
   --surligneur: #ffe766;
   --refus: #a32618;
   --alerte: #7a5200;
+  /* Figures de la notice : une rampe d'une seule teinte, celle du tampon. Niveaux 2 à 4, puis cinq classes de poids. */
+  --niveau-2: #898ee7;
+  --niveau-3: #5c5aca;
+  --niveau-4: #382a98;
+  --teinte-1: #dbdffc;
+  --teinte-2: #b9bff8;
+  --teinte-3: #9398eb;
+  --teinte-4: #6260d1;
+  --teinte-5: #3c319f;
+  --sur-teinte: #ffffff;
   --police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --machine: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -28,6 +38,15 @@
     --surligneur: #6b5a00;
     --refus: #ff8a7a;
     --alerte: #f0c060;
+    --niveau-2: #5a58c2;
+    --niveau-3: #8285eb;
+    --niveau-4: #b8befe;
+    --teinte-1: #282a4b;
+    --teinte-2: #3e3e81;
+    --teinte-3: #5b5abc;
+    --teinte-4: #888dec;
+    --teinte-5: #b8befe;
+    --sur-teinte: #15181d;
   }
 }
 
@@ -433,11 +452,16 @@ code {
   margin: 0.3rem 0;
 }
 
-/* Un tableau large défile dans son cadre, pas la page */
+/* Un tableau large défile dans son cadre, pas la page. Sa légende garde la largeur visible. */
 
 .defilant {
   overflow-x: auto;
   margin: 0.8rem 0 1.1rem;
+  container-type: inline-size;
+}
+
+.defilant caption {
+  max-width: 100cqi;
 }
 
 table {
@@ -468,4 +492,201 @@ thead th {
 .crh {
   white-space: pre-wrap;
   font-size: 0.9375rem;
+}
+
+/* Matrices : des cases teintées, séparées par le papier */
+
+.matrice th,
+.matrice td {
+  border: 2px solid var(--papier);
+  padding: 0.35rem 0.5rem;
+}
+
+.matrice {
+  font-size: 0.875rem;
+}
+
+.chiffres {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffres td {
+  white-space: nowrap;
+}
+
+.matrice.chiffres th,
+.matrice.chiffres td {
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
+}
+
+/* Sur une case teintée, la ligne de détail garde la couleur du texte de la case */
+.matrice .detail {
+  color: inherit;
+}
+
+.matrice.chiffres th:not(:first-child),
+.matrice.chiffres td:not(:first-child) {
+  text-align: right;
+}
+
+.teinte-1 {
+  background: var(--teinte-1);
+}
+
+.teinte-2 {
+  background: var(--teinte-2);
+}
+
+.teinte-3 {
+  background: var(--teinte-3);
+}
+
+.teinte-4 {
+  background: var(--teinte-4);
+  color: var(--sur-teinte);
+}
+
+.teinte-5 {
+  background: var(--teinte-5);
+  color: var(--sur-teinte);
+}
+
+.bascule {
+  background: var(--teinte-1);
+  font-weight: 650;
+}
+
+/* Figures : un dessin SVG, sa légende au-dessus, sa bulle au survol */
+
+.figure {
+  position: relative;
+  margin: 0.8rem 0 1.1rem;
+}
+
+figcaption {
+  color: var(--encre-douce);
+  font-size: 0.9375rem;
+}
+
+.figure .defilant {
+  margin: 0.4rem 0 0;
+}
+
+.graphe {
+  display: block;
+  width: 100%;
+  min-width: 34rem;
+  height: auto;
+  font: 12px var(--police);
+}
+
+.graphe text {
+  fill: var(--encre-douce);
+}
+
+.graphe .encre,
+.graphe .fort {
+  fill: var(--encre);
+}
+
+.graphe .fort {
+  font-weight: 650;
+}
+
+/* Un texte posé sur le tracé garde un liseré de papier */
+.graphe .sur {
+  paint-order: stroke;
+  stroke: var(--papier);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.graphe .grille {
+  stroke: var(--filet);
+}
+
+.graphe .base {
+  stroke: var(--encre-douce);
+}
+
+.graphe .repere {
+  stroke: var(--encre);
+  stroke-width: 1.5px;
+}
+
+.graphe .repere.fin {
+  stroke: var(--encre-douce);
+  stroke-width: 1px;
+}
+
+.graphe .barre.niveau-2,
+.graphe .point.niveau-2 {
+  fill: var(--niveau-2);
+}
+
+.graphe .barre.niveau-3,
+.graphe .point.niveau-3 {
+  fill: var(--niveau-3);
+}
+
+.graphe .barre.niveau-4,
+.graphe .point.niveau-4 {
+  fill: var(--niveau-4);
+}
+
+.graphe .trait {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+.graphe .trait.niveau-2 {
+  stroke: var(--niveau-2);
+}
+
+.graphe .trait.niveau-3 {
+  stroke: var(--niveau-3);
+}
+
+.graphe .trait.niveau-4 {
+  stroke: var(--niveau-4);
+}
+
+.graphe .point {
+  stroke: var(--papier);
+  stroke-width: 2px;
+}
+
+.graphe .cible {
+  fill: var(--encre);
+  fill-opacity: 0;
+}
+
+.graphe .cible:hover {
+  fill-opacity: 0.07;
+}
+
+.graphe .reticule {
+  stroke: var(--encre-douce);
+  visibility: hidden;
+}
+
+.graphe .tranche:hover .reticule {
+  visibility: visible;
+}
+
+.bulle {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, calc(-100% - 0.7rem));
+  width: max-content;
+  max-width: 15rem;
+  border: 1px solid var(--filet);
+  background: var(--feuille);
+  padding: 0.3rem 0.55rem;
+  font-size: 0.875rem;
+  white-space: pre-line;
+  pointer-events: none;
 }

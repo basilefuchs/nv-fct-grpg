@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- La notice ne lit que les fichiers du dépôt : tables, liste des CMA, exemple. Aucun script tiers. -->
+  <!-- La notice ne lit que les fichiers du dépôt : tables, liste des CMA, rapports de tarifs, exemple. Aucun script tiers. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Notice technique, groupeur par faits</title>
   <link rel="stylesheet" href="style.css">
@@ -32,6 +32,7 @@
       <li><a href="#severite">La sévérité</a></li>
       <li><a href="#sortie">La sortie</a></li>
       <li><a href="#exemple">Exemple déroulé</a></li>
+      <li><a href="#poids">Poids et distributions</a></li>
       <li><a href="#limites">Limites</a></li>
       <li><a href="#sources">Sources</a></li>
       <li><a href="#versions">Versions</a></li>
@@ -42,7 +43,7 @@
     <section class="etape" id="objet" aria-labelledby="titre-objet">
       <h2 id="titre-objet"><span class="numero">1</span>Objet</h2>
       <p>Cette notice décrit le groupeur du démonstrateur : les faits qu'il reçoit, les six étapes qu'il applique et ce qu'il rend.</p>
-      <p>Elle décrit les tables <span data-valeur="version"></span>. Les tableaux de cette page sont lus dans ces tables à l'ouverture de la page, et l'exemple de la partie 7 est calculé par le groupeur lui-même : ils montrent ce que le groupeur utilise, pas une copie.</p>
+      <p>Elle décrit les tables <span data-valeur="version"></span>. Les tableaux de cette page sont lus dans ces tables à l'ouverture de la page, et l'exemple de la partie 7 est calculé par le groupeur lui-même : ils montrent ce que le groupeur utilise, pas une copie. Les matrices et les figures de la partie 8 sont calculées à l'ouverture de la page, elles aussi : la matrice 8.1 par le groupeur, les autres depuis les tables, la liste des CMA et le fichier des rapports de tarifs.</p>
     </section>
 
     <section class="etape" id="vue" aria-labelledby="titre-vue">
@@ -80,6 +81,11 @@
         <li>la marque du motif d'admission, posée sur un problème et un seul : celui qui a motivé l'entrée ;</li>
         <li>un extrait du compte rendu à l'appui et une note de confiance de 0 à 1.</li>
       </ul>
+      <p>Deux consignes données au modèle pèsent sur la suite.</p>
+      <ul>
+        <li>Le modèle choisit lui-même le code CIM-10 : le plus précis que le texte permet. Il retient le code de la maladie plutôt qu'un code Z quand elle est connue.</li>
+        <li>Quand le séjour a trouvé la cause du symptôme d'entrée, c'est la cause qui porte le motif d'admission, pas le symptôme.</li>
+      </ul>
       <p>Le groupeur ne lit ni les extraits, ni la note de confiance. Il contrôle le type, mais aucune règle ne s'en sert.</p>
 
       <h3>3.3 Ressources</h3>
@@ -99,10 +105,10 @@
         </table>
       </div>
 
-      <h3>3.5 Avant le groupage</h3>
-      <p>La page signale deux choses à relire. Aucune n'empêche le groupage.</p>
+      <h3>3.5 Ce que la page signale</h3>
+      <p>La page groupe d'elle-même dès que les faits sont relevés, puis à chaque demande. Avec le résultat, elle signale deux choses à relire. Aucune n'empêche le groupage. Si le groupage est refusé, elle ne les signale pas.</p>
       <ul>
-        <li>Un extrait à l'appui qui ne se retrouve pas mot pour mot dans le compte rendu. La casse, les espaces et la forme des apostrophes sont ignorés.</li>
+        <li>Un extrait à l'appui absent, ou qui ne se retrouve pas mot pour mot dans le compte rendu. Le contrôle porte sur le patient, les problèmes, les ressources lues dans le compte rendu et les mesures, pas sur les actes. La casse et la forme des apostrophes sont ignorées. Plusieurs espaces ou un retour à la ligne comptent pour une seule espace. Les accents comptent. Si la zone du compte rendu est vide, aucun extrait n'est signalé.</li>
         <li>Un problème dont la note de confiance est inférieure à <span data-valeur="seuil_confiance"></span>.</li>
       </ul>
     </section>
@@ -116,13 +122,14 @@
         <li>Les quatre rubriques sont présentes.</li>
         <li>L'âge est un nombre entier de 0 à 120. Le sexe est M ou F.</li>
         <li>Il y a au moins un problème. Chaque problème a un identifiant, et deux problèmes n'ont pas le même.</li>
-        <li>Chaque code CIM-10 a la forme d'un code : une lettre, deux chiffres, puis au plus quatre caractères. Le point et la casse sont ignorés. L'existence du code n'est pas vérifiée.</li>
+        <li>Chaque code CIM-10 a la forme d'un code : une lettre, deux chiffres, puis au plus quatre caractères, qui sont des chiffres, des lettres sans accent ou le signe +. Un astérisque, une dague, une virgule ou un tiret font refuser le code. Le point, les espaces et la casse sont ignorés. L'existence du code n'est pas vérifiée.</li>
         <li>Le type de chaque problème est diagnostic, traitement ou surveillance.</li>
         <li>Un code qui commence par O (grossesse, accouchement, puerpéralité) n'est accepté que si le sexe est F.</li>
         <li>Un problème, et un seul, est le motif d'admission.</li>
         <li>Chaque ressource a une catégorie du tableau 3.3, une quantité supérieure à zéro et un problème de rattachement qui existe. Un acte que le modèle n'a rattaché à aucun problème fait donc refuser le séjour.</li>
         <li>Chaque mesure a un nom du tableau 3.4, une unité admise pour ce nom et une valeur numérique. Un même nom ne figure qu'une fois.</li>
       </ul>
+      <p>Un cas n'est pas prévu : une liste qui contient un élément vide (<code>null</code>). Le groupeur s'arrête alors sur une erreur, sans rendre de refus, et la page garde l'affichage précédent.</p>
 
       <h3>4.2 Problème principal</h3>
       <p>Le problème principal est le motif d'admission, sauf si un autre problème porte des actes classants plus lourds.</p>
@@ -280,7 +287,7 @@
             <tr><td><code>couts</code></td><td>Le poids des actes classants de chaque problème, tel que l'étape 2 l'a calculé.</td></tr>
             <tr><td><code>domaine</code>, <code>type</code>, <code>racine</code></td><td>Un code et un libellé pour chacun.</td></tr>
             <tr><td><code>severite.score</code></td><td>Le score.</td></tr>
-            <tr><td><code>severite.facteurs</code></td><td>Les facteurs retenus, dans l'ordre du score : libellé, niveau, origine du niveau, poids, valeurs lues, coefficient et contribution.</td></tr>
+            <tr><td><code>severite.facteurs</code></td><td>Les facteurs retenus, dans l'ordre du score : identifiant, libellé, niveau, origine du niveau, poids, valeurs lues, référence du critère, coefficient arrondi à deux décimales et contribution.</td></tr>
             <tr><td><code>severite.exclus</code></td><td>Les facteurs non ajoutés parce que le problème principal appartient à leur famille.</td></tr>
             <tr><td><code>severite.autresProblemes</code></td><td>Le devenir de chaque problème autre que le problème principal.</td></tr>
             <tr><td><code>trace</code></td><td>Une ligne par étape : la règle appliquée et les faits utilisés.</td></tr>
@@ -352,6 +359,7 @@
           <caption>Facteurs retenus, dans l'ordre du score</caption>
         </table>
       </div>
+      <p>Le coefficient est affiché arrondi à deux décimales. La contribution est calculée avec le coefficient exact, puis arrondie. Refaire la multiplication avec le coefficient affiché peut donc donner un résultat un peu différent.</p>
       <div class="defilant">
         <table id="t-exemple-devenir">
           <caption>Devenir des autres problèmes</caption>
@@ -368,13 +376,107 @@
       </div>
     </section>
 
-    <section class="etape" id="limites" aria-labelledby="titre-limites">
-      <h2 id="titre-limites"><span class="numero">8</span>Limites</h2>
+    <section class="etape" id="poids" aria-labelledby="titre-poids">
+      <h2 id="titre-poids"><span class="numero">8</span>Poids et distributions</h2>
+      <p>Cette partie montre les poids du groupeur et les données d'où ils viennent. Ses matrices et ses figures sont calculées à l'ouverture de la page, depuis les tables, la liste des CMA et les tarifs officiels. Chaque figure a son tableau. Aucune ne porte sur des séjours réels : le dépôt n'en contient pas. Sur un écran étroit, les matrices et les figures défilent vers la droite.</p>
+
+      <h3>8.1 Actes classants et problème principal</h3>
+      <p>La matrice donne le problème retenu à l'étape 2, pour un séjour à deux problèmes : le motif d'admission et un autre. Chaque case est un séjour passé au groupeur.</p>
+      <div class="defilant">
+        <table id="t-matrice-actes" class="matrice">
+          <caption>Problème retenu. En ligne, les actes classants du motif d'admission ; en colonne, ceux de l'autre problème. Entre parenthèses, leur poids.</caption>
+        </table>
+      </div>
       <ul>
-        <li><strong>Score non calibré.</strong> Les poids des niveaux viennent de tarifs faits pour un seul niveau par séjour. Leur addition, même amortie, n'a pas été calibrée sur des coûts. Les poids des actes classants sont fictifs.</li>
-        <li><strong>Motif d'admission.</strong> Le groupeur prend le motif d'admission tel que le relevé le désigne. Un acte classant rattaché à une complication ou à une découverte fortuite déplace un motif d'admission qui ne porte pas d'acte classant plus lourd.</li>
+        <li>Les poids des actes d'un même problème s'additionnent : plusieurs actes légers peuvent peser autant, ou plus, qu'un acte lourd.</li>
+        <li>À poids égal, le motif d'admission reste le problème principal.</li>
+        <li>Les poids des actes classants sont fictifs.</li>
+      </ul>
+
+      <h3>8.2 Familles à critère par niveau</h3>
+      <p>La matrice range les stades des <span data-valeur="nb_familles"></span> familles par niveau. Sous les stades, elle compte les codes de la famille que la liste des CMA range à ce niveau. Une case vide : la famille n'a ni stade ni code à ce niveau. <span data-valeur="nb_familles_un_stade"></span> familles n'ont qu'un stade : leur critère est rempli ou ne l'est pas.</p>
+      <p>Une famille donne le niveau de son stade, pas celui du code relevé. « Aucun stade » : la liste range des codes de la famille à ce niveau, mais la famille ne le donne jamais. C'est le cas de <span data-valeur="nb_codes_sans_stade"></span> codes.</p>
+      <div class="defilant">
+        <table id="t-matrice-familles" class="matrice">
+          <caption>Stades des familles à critère, par niveau. Sous les stades, le nombre de codes de la famille que la liste des CMA range à ce niveau. La teinte suit le poids.</caption>
+        </table>
+      </div>
+
+      <h3>8.3 Liste des CMA : la part des familles à critère</h3>
+      <p>La liste des CMA compte <span data-valeur="nb_cma"></span> codes. <span data-valeur="nb_cma_critere"></span> d'entre eux, soit <span data-valeur="part_cma_critere"></span>, appartiennent à une famille à critère : ils ne pèsent que si le critère de leur famille est rempli, et alors au niveau du stade atteint, pas au niveau de leur code. Pour les <span data-valeur="nb_cma_defaut"></span> autres, soit <span data-valeur="part_cma_defaut"></span>, la règle par défaut s'applique (partie 5.4) : la mention suffit, sauf si le problème principal exclut le code. Ces parts comptent des codes, pas des séjours : la fréquence de chaque code dans les séjours n'est pas connue ici.</p>
+      <figure class="figure" id="g-cma">
+        <figcaption>Codes de la liste des CMA par niveau, et codes qui appartiennent à une famille à critère</figcaption>
+      </figure>
+      <details>
+        <summary>Tableau de la figure</summary>
+        <div class="defilant">
+          <table id="t-cma">
+            <caption>Codes de la liste des CMA par niveau</caption>
+          </table>
+        </div>
+      </details>
+
+      <h3>8.4 Poids des niveaux et tarifs officiels</h3>
+      <p>Le poids d'un niveau vient du rapport entre le tarif de ce niveau et le tarif du niveau 1 de la même racine, sur les <span data-valeur="nb_racines"></span> racines officielles à quatre niveaux de la campagne <span data-valeur="campagne"></span>. Le groupeur ne garde que la médiane de ces rapports. Le poids est cette médiane, moins 1, multipliée par 10, puis arrondie à l'entier : un poids de 10 veut dire un tarif double de celui du niveau 1. Il y a un seul poids par niveau, quelle que soit la racine. La figure montre tous les rapports.</p>
+      <figure class="figure" id="g-tarifs">
+        <figcaption>Nombre de racines selon le rapport de tarif, par classes de 0,25. Le trait vertical marque la médiane.</figcaption>
+      </figure>
+      <div class="defilant">
+        <table id="t-tarifs" class="chiffres">
+          <caption>Rapports de tarifs par niveau. Sous chaque rapport, le poids que la formule donnerait pour ce rapport, avant l'arrondi : (rapport − 1) × 10. « La moitié des racines » va du premier au troisième quartile ; « neuf racines sur dix », du 5e au 95e centile.</caption>
+        </table>
+      </div>
+      <ul>
+        <li>Dans <span data-valeur="chevauchement_bas"></span> racines, le niveau <span data-valeur="niveau_bas"></span> vaut plus que <span data-valeur="mediane_milieu"></span>, la médiane du niveau <span data-valeur="niveau_milieu"></span>.</li>
+        <li>Dans <span data-valeur="chevauchement_haut"></span> racines, le niveau <span data-valeur="niveau_milieu"></span> vaut plus que <span data-valeur="mediane_haut"></span>, la médiane du niveau <span data-valeur="niveau_haut"></span>.</li>
+      </ul>
+      <details>
+        <summary>Tableau de la figure</summary>
+        <div class="defilant">
+          <table id="t-tarifs-classes">
+            <caption>Nombre de racines par classe de rapport</caption>
+          </table>
+        </div>
+      </details>
+
+      <h3>8.5 Contribution d'un facteur selon son rang</h3>
+      <p>La matrice donne ce que compte un facteur dans le score : son poids, multiplié par le coefficient de son rang. Les facteurs sont rangés par poids décroissant : un facteur n'occupe un rang que si ceux qui le précèdent pèsent au moins autant.</p>
+      <div class="defilant">
+        <table id="t-matrice-rangs" class="matrice chiffres">
+          <caption>Contribution d'un facteur selon son niveau et son rang. La teinte suit la contribution, en cinq classes égales. Les coefficients sont affichés arrondis ; les contributions sont calculées avec le coefficient exact.</caption>
+        </table>
+      </div>
+
+      <h3>8.6 Score de plusieurs facteurs</h3>
+      <p>La figure donne le score d'un séjour dont tous les facteurs ont le même niveau. Un séjour qui mêle les niveaux se place entre deux courbes : celle de son niveau le plus bas et celle de son niveau le plus haut, pour le même nombre de facteurs.</p>
+      <figure class="figure" id="g-cumul">
+        <figcaption>Score selon le nombre de facteurs d'un même niveau. De bas en haut : niveau 2, niveau 3, niveau 4. Les traits horizontaux marquent le score d'un seul facteur de niveau 3 et d'un seul facteur de niveau 4.</figcaption>
+      </figure>
+      <ul id="l-cumul"></ul>
+      <p>Avec des facteurs d'un même niveau, le score ne dépasse jamais le poids divisé par (1 − <span data-valeur="amortissement"></span>) : <span data-valeur="plafonds"></span>.</p>
+      <details>
+        <summary>Tableau de la figure</summary>
+        <div class="defilant">
+          <table id="t-cumul" class="chiffres">
+            <caption>Score selon le nombre de facteurs d'un même niveau</caption>
+          </table>
+        </div>
+      </details>
+      <p>Dans les tarifs officiels, un séjour n'a qu'un niveau : plusieurs CMA d'un même niveau valent autant qu'une seule. La matrice compare le score à ce que le tarif de ce niveau donnerait dans chaque racine : (rapport − 1) × 10, comme en 8.4.</p>
+      <div class="defilant">
+        <table id="t-cumul-tarifs" class="chiffres">
+          <caption>Nombre de racines, sur <span data-valeur="nb_racines"></span>, où le tarif du niveau donne un poids plus faible que le score</caption>
+        </table>
+      </div>
+    </section>
+
+    <section class="etape" id="limites" aria-labelledby="titre-limites">
+      <h2 id="titre-limites"><span class="numero">9</span>Limites</h2>
+      <ul>
+        <li><strong>Score non calibré.</strong> Les poids des niveaux viennent de tarifs faits pour un seul niveau par séjour. Leur addition, même amortie, n'a pas été calibrée sur des coûts. Les poids des actes classants sont fictifs. Les parties 8.4 à 8.6 montrent la dispersion des tarifs et l'effet de l'addition.</li>
+        <li><strong>Motif d'admission.</strong> Le groupeur prend le motif d'admission tel que le relevé le désigne. Un acte classant rattaché à une complication ou à une découverte fortuite déplace un motif d'admission dont les actes classants pèsent moins. À poids égal, le motif reste. La matrice de la partie 8.1 montre dans quels cas.</li>
         <li><strong>Ressources sans effet.</strong> Les ressources lues dans le compte rendu et les actes non classants sont relevés et contrôlés, mais ne changent ni la racine ni le score.</li>
-        <li><strong>Peu de familles à critère.</strong> La liste des CMA compte <span data-valeur="nb_cma"></span> codes. Hors des <span data-valeur="nb_familles"></span> familles, la règle par défaut ne demande aucune preuve chiffrée.</li>
+        <li><strong>Peu de familles à critère.</strong> La liste des CMA compte <span data-valeur="nb_cma"></span> codes. Hors des <span data-valeur="nb_familles"></span> familles, la règle par défaut ne demande aucune preuve chiffrée. La partie 8.3 compte les codes des familles et ceux de la règle par défaut.</li>
         <li><strong>Code exact.</strong> La règle par défaut cherche le code tel qu'il est relevé. Un code moins précis que celui de la liste ne compte pas.</li>
         <li><strong>Exclusions par la racine.</strong> Elles ne sont pas appliquées : le groupeur ne calcule pas la racine officielle.</li>
         <li><strong>Racines génériques.</strong> Le domaine est le chapitre de la CIM-10 et la racine en découle. Il n'y a ni table de décision, ni règle prioritaire pour le nouveau-né, la greffe ou le polytraumatisme.</li>
@@ -386,9 +488,9 @@
     </section>
 
     <section class="etape" id="sources" aria-labelledby="titre-sources">
-      <h2 id="titre-sources"><span class="numero">9</span>Sources</h2>
+      <h2 id="titre-sources"><span class="numero">10</span>Sources</h2>
       <ul>
-        <li>Liste des CMA, listes d'exclusion et tarifs des GHS : référentiels de l'ATIH publiés en JSON par le dépôt <a href="https://github.com/CHU-Brest/pmsi-plus">CHU-Brest/pmsi-plus</a>. La liste des CMA en est une copie conforme.</li>
+        <li>Liste des CMA, listes d'exclusion et tarifs des GHS : référentiels de l'ATIH publiés en JSON par le dépôt <a href="https://github.com/CHU-Brest/pmsi-plus">CHU-Brest/pmsi-plus</a>. La liste des CMA en est une copie conforme. Les rapports de tarifs de la partie 8.4 en sont calculés par <code>scripts/poids_par_niveau.mjs</code>.</li>
         <li>Insuffisance rénale aiguë : KDIGO, recommandation de 2012.</li>
         <li>Dénutrition : HAS, recommandations de 2019 et de 2021.</li>
         <li>Comptes rendus PARHAF : projet PARTAGES, coordonné par le Health Data Hub, sous licences CC BY 4.0 et Etalab 2.0.</li>
@@ -397,7 +499,7 @@
     </section>
 
     <section class="etape" id="versions" aria-labelledby="titre-versions">
-      <h2 id="titre-versions"><span class="numero">10</span>Versions</h2>
+      <h2 id="titre-versions"><span class="numero">11</span>Versions</h2>
       <div class="defilant">
         <table>
           <caption>Historique des tables</caption>

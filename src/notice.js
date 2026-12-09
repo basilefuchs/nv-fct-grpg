@@ -1,59 +1,11 @@
-// Notice technique : remplit les tableaux depuis les tables du dépôt et déroule l'exemple intégré.
+// Notice technique : remplit les tableaux depuis les tables du dépôt, déroule l'exemple intégré
+// et fait tracer les figures des poids.
 // Aucune règle ici. Les tableaux lisent tables.json, l'exemple est groupé par grouper().
-// Tout texte est posé avec textContent : rien n'est interprété comme du HTML.
 
 import { ACTES_CLASSANTS, grouper } from "./groupeur.js";
 import { SEUIL_CONFIANCE } from "./extraction.js";
-
-const $ = (id) => document.getElementById(id);
-const fr = (nombre) => String(nombre).replace(".", ",");
-const milliers = (nombre) => nombre.toLocaleString("fr-FR");
-const lire = async (chemin) => {
-  const reponse = await fetch(chemin);
-  if (!reponse.ok) throw new Error(`${chemin} : ${reponse.status}`);
-  return reponse.json();
-};
-
-function el(balise, texte = "", classe = "") {
-  const noeud = document.createElement(balise);
-  noeud.textContent = texte;
-  if (classe) noeud.className = classe;
-  return noeud;
-}
-
-// Ajoute en-têtes et lignes au tableau `id`. Une cellule est un texte, ou un objet
-// { texte, details, lignes } : des lignes de détail sous le texte, et le nombre de lignes couvertes.
-function tableau(id, entetes, lignes) {
-  const thead = el("thead");
-  const tr = el("tr");
-  for (const entete of entetes) {
-    const th = el("th", entete);
-    th.scope = "col";
-    tr.append(th);
-  }
-  thead.append(tr);
-
-  const tbody = el("tbody");
-  for (const ligne of lignes) {
-    const rangee = el("tr");
-    for (const cellule of ligne) {
-      const { texte, details = [], lignes: hauteur = 1 } = typeof cellule === "object" ? cellule : { texte: cellule };
-      const td = el("td", String(texte));
-      td.rowSpan = hauteur;
-      for (const detail of details) td.append(el("span", detail, "detail"));
-      rangee.append(td);
-    }
-    tbody.append(rangee);
-  }
-  $(id).append(thead, tbody);
-}
-
-// Écrit chaque valeur dans les éléments de la page qui la demandent par data-valeur.
-function poser(valeurs) {
-  for (const [nom, valeur] of Object.entries(valeurs)) {
-    for (const noeud of document.querySelectorAll(`[data-valeur="${nom}"]`)) noeud.textContent = valeur;
-  }
-}
+import { $, fr, lire, milliers, poser, tableau } from "./page.js";
+import { remplirPoids } from "./poids.js";
 
 // « E871 » -> « E87.1 » : les tables écrivent les codes sans point.
 const avecPoint = (code) => (code.length > 3 ? `${code.slice(0, 3)}.${code.slice(3)}` : code);
@@ -188,6 +140,7 @@ try {
   tables.referentielCma = await lire("referentiels/cma_exclusions.json");
   remplirTables(tables);
   deroulerExemple(await lire("exemples/hanche.json"), tables);
+  remplirPoids(tables, await lire("referentiels/rapports_tarifs.json"));
 } catch (erreur) {
   $("etat-notice").textContent = `Les tableaux n'ont pas pu être remplis. ${erreur.message}`;
   $("etat-notice").hidden = false;

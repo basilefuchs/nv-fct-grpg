@@ -35,7 +35,7 @@ La liste des CMA, ses exclusions et les tarifs sont repris du dépôt [CHU-Brest
 
 - La lecture des listes d'exclusion (« A00 », « R05-R07 », « M0-M62.89* ») reprend celle de pmsi-plus. Les deux lectures ont été comparées sur les 4 808 CMA et 2 016 DP, soit 9,7 millions de paires, sans écart.
 - Les niveaux et les seuils repris de la liste des CMA sont relus par un test dans `tests/cma_extrait.json`, extrait de cette liste.
-- Le poids des niveaux vient des tarifs des GHS de la campagne 2026 : `scripts/poids_par_niveau.mjs` refait le calcul.
+- Le poids des niveaux vient des tarifs des GHS de la campagne 2026 : `scripts/poids_par_niveau.mjs` refait le calcul. Avec un second chemin, il écrit aussi `referentiels/rapports_tarifs.json`, les rapports de tarifs de chaque racine, dont la notice trace la distribution.
 
 ## Fichiers
 
@@ -47,10 +47,12 @@ La liste des CMA, ses exclusions et les tarifs sont repris du dépôt [CHU-Brest
 | `src/cma.js` | La lecture de la liste officielle des CMA et de ses exclusions par le DP. |
 | `referentiels/cma_exclusions.json` | La liste des CMA de l'ATIH et ses listes d'exclusion, copiées de pmsi-plus. |
 | `scripts/poids_par_niveau.mjs` | Le calcul du poids des niveaux depuis les tarifs officiels. |
+| `referentiels/rapports_tarifs.json` | Les rapports de tarifs de chaque racine officielle à quatre niveaux, écrits par ce script. |
 | `src/extraction.js` | L'appel à Mistral, son schéma et sa consigne construits depuis les tables, le contrôle des preuves. |
 | `src/parhaf.js` | Le tirage d'un compte rendu dans PARHAF. |
 | `src/app.js`, `index.html`, `style.css` | La page. |
 | `notice.html`, `src/notice.js` | La notice technique. Le script remplit ses tableaux depuis les tables et déroule l'exemple. |
+| `src/poids.js`, `src/graphiques.js`, `src/page.js` | La partie « Poids et distributions » de la notice : ses matrices et ses figures, le tracé SVG, l'écriture dans la page. |
 | `exemples/hanche.json` | Un séjour fictif complet, utilisé par la page et par les tests. |
 | `tests/` | Tests du groupeur, des critères et de l'extraction. |
 
