@@ -395,3 +395,77 @@ pre {
   color: var(--encre-douce);
   font-size: 0.875rem;
 }
+
+/* Notice technique : une page de lecture, avec les mêmes filets que la fiche */
+
+a {
+  color: var(--tampon);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--tampon);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--machine);
+  font-size: 0.9375em;
+}
+
+.sommaire ol {
+  margin: 0 0 1.5rem;
+  padding-left: 1.6rem;
+}
+
+@media (min-width: 36rem) {
+  .sommaire ol {
+    columns: 2;
+  }
+}
+
+.notice main ul,
+.notice main ol {
+  margin: 0.4rem 0;
+  padding-left: 1.3rem;
+}
+
+.notice main li {
+  margin: 0.3rem 0;
+}
+
+/* Un tableau large défile dans son cadre, pas la page */
+
+.defilant {
+  overflow-x: auto;
+  margin: 0.8rem 0 1.1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+caption {
+  padding-bottom: 0.3rem;
+  color: var(--encre-douce);
+  text-align: left;
+}
+
+th,
+td {
+  border-top: 1px solid var(--filet);
+  padding: 0.45rem 0.9rem 0.45rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  border-top: 0;
+  font-weight: 650;
+}
+
+.crh {
+  white-space: pre-wrap;
+  font-size: 0.9375rem;
+}
