@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   assemblerSejour,
+  avancementJson,
   consigne,
+  decouperSse,
+  extraireFaits,
   preuvesIntrouvables,
   problemesPeuSurs,
   schemaFaits,
@@ -88,4 +91,70 @@ test("un problème sous le seuil de confiance est signalé", () => {
   const sejour = structuredClone(exemple.sejour);
   sejour.problemes[4].confiance = 0.5;
   assert.deepEqual(problemesPeuSurs(sejour), ["p5 Hypertension artérielle"]);
+});
+
+test("le flux SSE est découpé en données, la fin incomplète est gardée", () => {
+  const { donnees, reste } = decouperSse('data: {"a":1}\r\n\r\n: commentaire\n\ndata: [DONE]\n\ndata: {"b"');
+  assert.deepEqual(donnees, ['{"a":1}', "[DONE]"]);
+  assert.equal(reste, 'data: {"b"');
+});
+
+test("l'avancement suit les parties du JSON reçues", () => {
+  assert.equal(avancementJson(""), 0);
+  assert.equal(avancementJson('{"patient":{"age":3'), 0);
+  assert.equal(avancementJson('{"patient":{},"problemes":[{"id":"p1"'), 0.2);
+  assert.equal(avancementJson('{"patient":{},"problemes":[],"ressources":[],"mesures":[],"liens_actes":['), 0.8);
+});
+
+// Une réponse de Mistral en flux, coupée en morceaux réseau qui ne tombent pas sur les fins d'événements.
+function fauxMistral(morceauxTexte, { usage, fin = "stop" } = {}) {
+  const evenements = morceauxTexte.map((t) => ({ choices: [{ delta: { content: t }, finish_reason: null }] }));
+  evenements.push({ choices: [{ delta: { content: "" }, finish_reason: fin }], usage });
+  const sse = evenements.map((e) => `data: ${JSON.stringify(e)}\n\n`).join("") + "data: [DONE]\n\n";
+  const octets = new TextEncoder().encode(sse);
+  const flux = new ReadableStream({
+    start(controleur) {
+      for (let i = 0; i < octets.length; i += 7) controleur.enqueue(octets.slice(i, i + 7));
+      controleur.close();
+    },
+  });
+  return async (url, options) => {
+    assert.equal(JSON.parse(options.body).stream, true);
+    return new Response(flux, { status: 200 });
+  };
+}
+
+async function avecFetch(faux, appel) {
+  const vrai = globalThis.fetch;
+  globalThis.fetch = faux;
+  try {
+    return await appel();
+  } finally {
+    globalThis.fetch = vrai;
+  }
+}
+
+test("l'extraction en flux rend les faits et signale chaque étape réelle", async () => {
+  const json = JSON.stringify({ patient: { age: 70 }, problemes: [], ressources: [], mesures: [], liens_actes: [] });
+  const usage = { prompt_tokens: 900, completion_tokens: 40, total_tokens: 940 };
+  const vus = [];
+  const faits = await avecFetch(fauxMistral([json.slice(0, 20), json.slice(20)], { usage }), () =>
+    extraireFaits({ crh: "x", actes: [], cle: "k", modele: "m", tables, suivre: (e) => vus.push(e) }),
+  );
+  assert.equal(faits.patient.age, 70);
+  assert.deepEqual(
+    vus.filter((e) => e.etape).map((e) => e.etape),
+    ["contexte", "connexion", "generation", "flux", "flux", "validation"],
+  );
+  assert.equal(vus.findLast((e) => e.etape === "flux").morceaux, 2);
+  assert.deepEqual(vus.find((e) => e.usage).usage, usage);
+});
+
+test("une réponse tronquée est refusée", async () => {
+  await assert.rejects(
+    avecFetch(fauxMistral(['{"patient":'], { fin: "length" }), () =>
+      extraireFaits({ crh: "x", actes: [], cle: "k", modele: "m", tables }),
+    ),
+    /tronquée/,
+  );
 });

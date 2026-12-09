@@ -11,8 +11,12 @@ import {
   problemesPeuSurs,
 } from "./extraction.js";
 import { tirerCrhParhaf } from "./parhaf.js";
+import { chercherActes, indexerCcam } from "./ccam.js";
+import { creerSuivi } from "./suivi.js";
 
 const $ = (id) => document.getElementById(id);
+// Au-delà, le relevé est abandonné.
+const DELAI_RELEVE_MS = 180_000;
 const fr = (nombre) => String(nombre).replace(".", ",");
 // Les tables du groupeur : celles du démonstrateur et le référentiel officiel des CMA.
 const tables = await (await fetch("tables.json")).json();
@@ -54,6 +58,48 @@ function lireActes() {
     libelle: ligne.querySelector(".acte-libelle").value.trim(),
     nature: ligne.querySelector(".acte-nature").value,
   }));
+}
+
+// ---------- Actes : recherche dans la CCAM ----------
+
+// La liste des actes est lue au premier usage de la recherche, pas à l'ouverture de la page.
+let indexCcam = null;
+async function chargerCcam() {
+  indexCcam ??= fetch("referentiels/ccam.json")
+    .then((reponse) => reponse.json())
+    .then(indexerCcam);
+  return indexCcam;
+}
+
+async function rechercherCcam() {
+  const recherche = $("ccam-recherche").value;
+  let index;
+  try {
+    index = await chargerCcam();
+  } catch (erreur) {
+    indexCcam = null;
+    return dire("etat-ccam", `Liste des actes illisible. ${erreur.message}`, "erreur");
+  }
+  if (recherche !== $("ccam-recherche").value) return; // une frappe plus récente a pris le relais
+  const resultats = chercherActes(index, recherche);
+  $("ccam-resultats").replaceChildren(
+    ...resultats.map(({ code, libelle }) => {
+      const option = el("option", `${code} ${libelle}`);
+      option.value = code;
+      option.dataset.libelle = libelle;
+      return option;
+    }),
+  );
+  if (resultats.length) $("ccam-resultats").selectedIndex = 0;
+  const plafond = resultats.length === 50 ? " Les 50 premiers : précisez la recherche." : "";
+  dire("etat-ccam", recherche.trim() ? `${resultats.length} acte(s).${plafond}` : "");
+}
+
+function ajouterActeChoisi() {
+  const option = $("ccam-resultats").selectedOptions[0];
+  if (!option) return dire("etat-ccam", "Choisissez un acte dans la liste.", "erreur");
+  ajouterActe({ ccam: option.value, libelle: option.dataset.libelle });
+  dire("etat-ccam", `${option.value} ajouté. Choisissez sa nature.`);
 }
 
 // ---------- Étape 2 : charger un séjour ----------
@@ -117,6 +163,9 @@ function montrerReference(scenario) {
 
 // ---------- Étape 2, suite : relever les faits ----------
 
+const suivi = creerSuivi($("suivi"));
+let releveEnCours = null; // AbortController du relevé en cours
+
 async function relever() {
   const cle = $("cle").value.trim();
   const crh = $("crh").value.trim();
@@ -127,23 +176,50 @@ async function relever() {
     return dire("etat-releve", "Donnez un code ou un libellé et une nature à chaque acte, ou retirez la ligne.", "erreur");
   }
 
+  releveEnCours = new AbortController();
+  const signal = AbortSignal.any([releveEnCours.signal, AbortSignal.timeout(DELAI_RELEVE_MS)]);
+  suivi.demarrer();
   dire("etat-releve", "Mistral relève les faits…");
   $("relever").disabled = true;
+  $("annuler").hidden = false;
   try {
-    const faits = await extraireFaits({ crh, actes, cle, modele: $("modele").value.trim(), tables });
+    const faits = await extraireFaits({
+      crh,
+      actes,
+      cle,
+      modele: $("modele").value.trim(),
+      tables,
+      signal,
+      suivre: (evenement) => {
+        if (evenement.usage) suivi.usage(evenement.usage);
+        else if (evenement.etape === "flux") suivi.flux(evenement.texte, evenement.morceaux);
+        else suivi.etape(evenement.etape);
+      },
+    });
     $("faits").value = JSON.stringify(assemblerSejour(faits, actes), null, 2);
+    suivi.etape("termine");
     dire("etat-releve", "Faits relevés.");
     lancerGroupage();
   } catch (erreur) {
-    // fetch lève TypeError quand la requête n'aboutit pas : réseau coupé ou appel bloqué.
-    const message =
-      erreur instanceof TypeError
-        ? `L'appel à Mistral n'a pas abouti : réseau coupé ou requête bloquée par le navigateur. ${erreur.message}`
-        : `Relevé impossible. ${erreur.message}`;
-    dire("etat-releve", message, "erreur");
+    suivi.echouer();
+    dire("etat-releve", messageEchec(erreur), "erreur");
   } finally {
+    releveEnCours = null;
     $("relever").disabled = false;
+    $("annuler").hidden = true;
   }
+}
+
+function messageEchec(erreur) {
+  if (erreur.name === "AbortError") return "Relevé annulé.";
+  if (erreur.name === "TimeoutError") {
+    return `Relevé abandonné : pas de réponse complète en ${DELAI_RELEVE_MS / 1000} secondes.`;
+  }
+  // fetch lève TypeError quand la requête n'aboutit pas : réseau coupé ou appel bloqué.
+  if (erreur instanceof TypeError) {
+    return `L'appel à Mistral n'a pas abouti : réseau coupé ou requête bloquée par le navigateur. ${erreur.message}`;
+  }
+  return `Relevé impossible. ${erreur.message}`;
 }
 
 // ---------- Étape 3 : grouper ----------
@@ -293,9 +369,13 @@ function blocTrace(trace) {
 // ---------- Branchements ----------
 
 $("ajouter-acte").addEventListener("click", () => ajouterActe());
+$("ccam-recherche").addEventListener("input", rechercherCcam);
+$("ccam-ajouter").addEventListener("click", ajouterActeChoisi);
+$("ccam-resultats").addEventListener("dblclick", ajouterActeChoisi);
 $("charger-exemple").addEventListener("click", chargerExemple);
 $("tirer-parhaf").addEventListener("click", chargerParhaf);
 $("relever").addEventListener("click", relever);
+$("annuler").addEventListener("click", () => releveEnCours?.abort());
 $("grouper").addEventListener("click", lancerGroupage);
 $("version-tables").textContent =
   `Tables ${tables.version}, liste des CMA du ${tables.referentielCma.millesime}. ${tables.avertissement}`;
